@@ -97,6 +97,11 @@ body {
   background: rgba(255, 106, 0, 0.28);
 }
 
+.deck-toolbar__btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
 /* ---- Present mode (full-tab / fullscreen) ---- */
 
 body.is-presenting {
@@ -2437,6 +2442,43 @@ a.metric-card__source:hover {
   .slide.slide--reveal [data-reveal] {
     animation: none;
   }
+}
+
+/* PDF export: settled entrance, drawn wires, click-reveals finished. */
+.slide--export,
+.slide--export * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.slide--export [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.slide--export .campaign-wire {
+  stroke-dashoffset: 0 !important;
+  opacity: 0.85 !important;
+}
+
+.slide--export .campaign-hub {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.slide--export .bullet-list__item.is-blurred {
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+.slide--export .flow-orbit:not(.flow-orbit--reveal) .flow-phase.is-phase-blurred .flow-phase__body {
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+.slide--export .slide-media__clear,
+.slide--export .slide-media__hotspot {
+  display: none !important;
 }
 
 /* Asset library / composer embeds: freeze motion at final state */

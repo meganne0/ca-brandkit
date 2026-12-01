@@ -14,7 +14,7 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/light/style.css"
     />
-    <link rel="stylesheet" href="../css/slides.css?v=99" />
+    <link rel="stylesheet" href="../css/slides.css?v=100" />
     <script src="../js/auth-gate.js?v=6"></script>
   </head>
   <body>
@@ -36,6 +36,9 @@
           </button>
           <button type="button" class="deck-toolbar__btn deck-toolbar__btn--present" id="btn-present" title="Fullscreen presentation · ← → to navigate · Esc to exit">
             Present
+          </button>
+          <button type="button" class="deck-toolbar__btn" id="btn-pdf" title="Download the whole presentation as one PDF. Each slide is one page in its finished state.">
+            Download PDF
           </button>
         </div>
       </div>
@@ -335,6 +338,7 @@
         isPresentMode,
         startPresentMode,
       } from "../js/present-mode.js?v=21";
+      import { downloadPresentationPdf } from "../js/deck-pdf.js?v=2";
       import {
         fetchDraftJson,
         persistDraftHtml,
@@ -399,6 +403,7 @@
       const btnPreview = document.getElementById("btn-preview");
       const btnEdit = document.getElementById("btn-edit");
       const btnPresent = document.getElementById("btn-present");
+      const PDF_NAME = 'Prebreach intro.pdf';
 
       let mode = "preview";
       let index = 0;
@@ -769,6 +774,32 @@
             exitPresentMode = null;
           },
         });
+      });
+
+
+      const btnPdf = document.getElementById("btn-pdf");
+      let pdfBusy = false;
+      btnPdf?.addEventListener("click", async () => {
+        if (pdfBusy) return;
+        pdfBusy = true;
+        btnPdf.disabled = true;
+        const pdfLabel = btnPdf.textContent;
+        try {
+          await downloadPresentationPdf(slides, PDF_NAME, {
+            onStatus: (text) => {
+              btnPdf.textContent = text;
+              saveStatus.textContent = text;
+            },
+          });
+          saveStatus.textContent = "PDF downloaded";
+        } catch (err) {
+          console.error(err);
+          saveStatus.textContent = "Could not build the PDF";
+        } finally {
+          pdfBusy = false;
+          btnPdf.disabled = false;
+          btnPdf.textContent = pdfLabel;
+        }
       });
 
       document.getElementById("prev").onclick = () => openLightbox(index - 1);
