@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-11-30T18:03:47.603Z",
-  "publishId": "dec-7-1796061827579",
+  "savedAt": "2026-12-01T21:01:39.667Z",
+  "publishId": "dec-7-1796158899640",
   "slides": [
     {
       "title": "Cover",
@@ -1329,6 +1329,32 @@
       }
     },
     {
+      "title": "Evidence + insight",
+      "layout": "LY-07",
+      "bg": "BG-05",
+      "content": {
+        "number": "02",
+        "sectionTitle": "Delivery",
+        "title": "",
+        "subtitle": "",
+        "text": "",
+        "shots": [
+          {
+            "kind": "image",
+            "src": "/visual%20assets/screenshots/Fake%20Adobe%20Secure%20Download%20Center%20that%20offers%20a%20Windows%20or%20Mac%20installer%20for%20ScreenConnect.png",
+            "alt": "fake adobe secure download center that offers a windows or mac…",
+            "modal": null
+          },
+          {
+            "src": "/visual%20assets/screenshots/kali365%20product%20marketing%20using%20tokenvault%20-%20pricing%20tiers%20including%20a%20free%20version%20with%20basic%20support,%201%20api%20key%20and%205%20sessions,%20100%20api%20calls%20a%20day.png",
+            "alt": "Kali365 · pricing tiers"
+          }
+        ],
+        "imageSide": "left",
+        "shotCount": 1
+      }
+    },
+    {
       "title": "Attack paths · Custom · Prep",
       "layout": "LY-24",
       "bg": "DS-01",
@@ -1426,6 +1452,32 @@
         "orbitIllustration": true,
         "orbitIllustrationPrep": "../assets/attack-path/prep-collection.svg?v=2",
         "orbitIllustrationBreach": "../assets/attack-path/breach-post.svg?v=3"
+      }
+    },
+    {
+      "title": "Image title · center",
+      "layout": "LY-15",
+      "bg": "BG-01",
+      "content": {
+        "number": "",
+        "sectionTitle": "",
+        "title": "",
+        "subtitle": "",
+        "image": "",
+        "alt": "",
+        "text": "",
+        "imageSide": "right",
+        "mediaKind": "modal",
+        "modal": {
+          "title": "",
+          "subtitle": "",
+          "body": "",
+          "windowTitle": "",
+          "windowBody": "========================\n              INFOSTEALER LOG\n========================\n\nComputer Name: MAYA-DESKTOP\nUsername: Maya Torres\nOperating System: Windows 11 Pro\nCountry: Canada\nRegion: British Columbia\nLanguage: en-CA\nTime Zone: America/Vancouver\nBrowser Version: Chrome 131.0\n\n========================\n              BROWSER DATA\n========================\n\nURL: https://bc-copper.ca/login\nUsername: maya.torres@bc-copper.ca\nPassword: password1\n\nURL: https://login.microsoftonline.com/\nUsername: maya.torres@bc-copper.ca\nPassword: password123\n\nURL: https://account.microsoft.com/\nUsername: maya.torres@bc-copper.ca\nPassword: password123\n\nURL: https://accounts.google.com/\nUsername: maya.torres@gmail.com\nPassword: password1\n\n...and 12 other saved login entries.\n\n========================\n              COOKIES\n========================\n\nDomain: bc-copper.ca\nDomain: microsoftonline.com\nDomain: amazon.ca\nDomain: google.com\n\n...and 93 other domains\n\n========================\n              INSTALLED APPLICATIONS\n========================\n\nGoogle Chrome\nMicrosoft Outlook\nMicrosoft Teams\nMicrosoft Defender\n\n...and 32 other apps\n\n========================\n              BROWSER HISTORY\n========================\n\n[ VISITED URLS ]\n\nhttps://bc-copper.ca/\nhttps://login.microsoftonline.com/\nhttps://outlook.office.com/\nhttps://account.microsoft.com/\nhttps://www.amazon.ca/\nhttps://www.netflix.com/\nhttps://www.google.com/\nhttps://www.pandora.com/\n\n...and 327 other URLs.\n\n========================\n              EMAIL INFORMATION\n========================\n\nmaya.torres@bc-copper.ca\nmaya.torres@gmail.com\nmlv-torres@gmail.com\njvictor5531@gmail.com\n\n...and 12 other email addresses.\n\n\n\n========================\n              COLLECTION SUMMARY\n========================\n\nSaved Credentials: 18\nEmail Addresses: 16\nBrowser URLs: 335\nCookie Domains: 24\nInstalled Applications: 6\nScreenshots: 1\n\n========================\n                 END OF LOG\n========================",
+          "width": "520",
+          "space": "fill",
+          "bodySize": "md"
+        }
       }
     },
     {

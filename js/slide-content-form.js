@@ -12,7 +12,7 @@ import {
   normalizeModalSpace,
   openSlideMediaMenu,
   slideMediaKind,
-} from "./slide-media.js?v=3";
+} from "./slide-media.js?v=4";
 
 function esc(value) {
   return String(value ?? "")

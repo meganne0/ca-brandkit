@@ -7,7 +7,7 @@ import {
   applyMediaChoice,
   openSlideMediaMenu,
   readModalFrom,
-} from "./slide-media.js?v=3";
+} from "./slide-media.js?v=4";
 
 function parseContent(slide) {
   try {
@@ -397,6 +397,7 @@ export function enableInlineEditing(slide, { onCommit }) {
   textTargets.forEach((el) => {
     if (el.closest(".ca-footer")) return;
     if (el.classList.contains("metric-card__source")) return;
+    if (el.closest(".ca-modal") && !el.hasAttribute("data-modal-field")) return;
     if (el.querySelector(".layout-image-title__chip")) return; // edit chip, not wrapper
     // Notes slides: only the text panel is editable — not diagram phase titles/nodes
     if (orbitPanelMode) {
@@ -419,11 +420,16 @@ export function enableInlineEditing(slide, { onCommit }) {
         el.blur();
       }
     };
+    const onInput = () => {
+      if (el.dataset.modalField === "windowBody") el.dataset.edited = "1";
+    };
     el.addEventListener("blur", onBlur);
     el.addEventListener("keydown", onKey);
+    el.addEventListener("input", onInput);
     cleanups.push(() => {
       el.removeEventListener("blur", onBlur);
       el.removeEventListener("keydown", onKey);
+      el.removeEventListener("input", onInput);
       el.contentEditable = "false";
       el.classList.remove("is-editable");
     });

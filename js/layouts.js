@@ -1,6 +1,13 @@
 import { mountSlideFooter } from "./components/footer.js?v=32";
 import { initImageLightbox } from "./components/lightbox.js?v=28";
-import { renderSlideMedia, slideMediaKind } from "./slide-media.js?v=3";
+import {
+  fillWindowBody,
+  rememberWindowBody,
+  renderSlideMedia,
+  setWindowParts,
+  slideMediaKind,
+  windowBodyRecord,
+} from "./slide-media.js?v=4";
 
 const LOGO_COVER_SRC = "/visual%20assets/logo/logo-vertical-white-orange.svg";
 
@@ -697,6 +704,259 @@ function renderQuestionAside(content) {
   return renderQuestion(content, { aside: true });
 }
 
+const MODAL_PAGE_GAP = 32;
+const MODAL_PAGE_MAX = 3;
+
+function shownWindowText(text) {
+  return String(text ?? "").endsWith("\n") ? String(text).slice(0, -1) : String(text ?? "");
+}
+
+function stageContentBox(stage) {
+  const style = getComputedStyle(stage);
+  const width = stage.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
+  const height = stage.clientHeight - (parseFloat(style.paddingTop) || 0) - (parseFloat(style.paddingBottom) || 0);
+  return {
+    width: Math.max(0, Math.floor(width)),
+    height: Math.max(0, Math.floor(height)),
+  };
+}
+
+function modalPageWidth(count, space, preferred, availW) {
+  const share = Math.floor((availW - MODAL_PAGE_GAP * (count - 1)) / count);
+  if (space === "fill") return Math.max(120, share);
+  const fixed = Number(space);
+  const cap = Number.isFinite(fixed) && fixed > 0 ? fixed : preferred || 520;
+  return Math.max(120, Math.min(cap, share));
+}
+
+function modalTextFits(slot, text, pageWidth, maxHeight) {
+  const probe = slot.cloneNode(true);
+  probe.removeAttribute("data-modal-pages");
+  probe.querySelectorAll(".slide-media__modal").forEach((el, index) => {
+    if (index > 0) el.remove();
+  });
+  probe.querySelectorAll(".slide-media__clear").forEach((el) => el.remove());
+  probe.style.cssText = [
+    "position:absolute",
+    "visibility:hidden",
+    "pointer-events:none",
+    "left:0",
+    "top:0",
+    "display:block",
+    `width:${pageWidth}px`,
+    `max-width:${pageWidth}px`,
+    "height:auto",
+    "max-height:none",
+    "flex:none",
+  ].join(";");
+  const wrap = probe.querySelector(".slide-media__modal");
+  const plate = probe.querySelector(".ca-modal");
+  const win = probe.querySelector(".ca-modal__window");
+  const body = probe.querySelector(".ca-modal__window-body");
+  if (!plate || !body) return true;
+  for (const el of [wrap, plate, win, body]) {
+    if (!el) continue;
+    el.style.width = "100%";
+    el.style.maxWidth = "none";
+    el.style.height = "auto";
+    el.style.maxHeight = "none";
+    el.style.flex = "none";
+    el.style.overflow = "visible";
+  }
+  if (wrap) wrap.style.width = `${pageWidth}px`;
+  plate.style.width = `${pageWidth}px`;
+  fillWindowBody(body, shownWindowText(text));
+  const parent = slot.parentElement;
+  if (!parent) return true;
+  parent.appendChild(probe);
+  const height = plate.offsetHeight;
+  probe.remove();
+  return height <= maxHeight + 1;
+}
+
+function longestSoftCut(line, fits) {
+  const points = [];
+  for (let i = 0; i < line.length; i += 1) {
+    if (line[i] === " ") points.push(i + 1);
+  }
+  points.push(line.length);
+  let best = 0;
+  let lo = 0;
+  let hi = points.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const end = points[mid];
+    if (end > 0 && fits(line.slice(0, end))) {
+      best = end;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  if (best > 0) return best;
+  lo = 1;
+  hi = line.length;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (fits(line.slice(0, mid))) {
+      best = mid;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return best;
+}
+
+function longestWindowPrefix(text, fits) {
+  if (!text) return 0;
+  if (fits(text)) return text.length;
+  const breaks = [];
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] === "\n") breaks.push(i + 1);
+  }
+  let best = 0;
+  let lo = 0;
+  let hi = breaks.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const end = breaks[mid];
+    if (fits(text.slice(0, end))) {
+      best = end;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  if (best > 0) return best;
+  const lineEnd = text.indexOf("\n");
+  const line = lineEnd === -1 ? text : text.slice(0, lineEnd);
+  return longestSoftCut(line, fits);
+}
+
+function packWindowPages(text, maxPages, fits) {
+  const pages = [];
+  let cursor = 0;
+  while (cursor < text.length && pages.length < maxPages) {
+    const rest = text.slice(cursor);
+    if (fits(rest)) {
+      pages.push({ text: rest, start: cursor, end: text.length });
+      cursor = text.length;
+      break;
+    }
+    const taken = longestWindowPrefix(rest, fits);
+    if (taken <= 0) break;
+    pages.push({ text: rest.slice(0, taken), start: cursor, end: cursor + taken });
+    cursor += taken;
+  }
+  return { pages, fit: cursor >= text.length && pages.length > 0 };
+}
+
+function applyModalPages(slot, pages, pageWidth, maxHeight) {
+  const first = slot.querySelector(".slide-media__modal");
+  if (!first || pages.length < 2) return;
+  slot.querySelectorAll(".slide-media__modal").forEach((el, index) => {
+    if (index > 0) el.remove();
+  });
+  const clear = slot.querySelector(".slide-media__clear");
+  pages.forEach((page, index) => {
+    const wrap = index === 0 ? first : first.cloneNode(true);
+    if (index > 0) {
+      wrap.querySelectorAll("[data-modal-field]").forEach((el) => {
+        if (el.dataset.modalField !== "windowBody") el.removeAttribute("data-modal-field");
+      });
+      wrap.querySelectorAll("[data-edited]").forEach((el) => el.removeAttribute("data-edited"));
+      if (clear) slot.insertBefore(wrap, clear);
+      else slot.appendChild(wrap);
+    }
+    const plate = wrap.querySelector(".ca-modal");
+    const body = wrap.querySelector(".ca-modal__window-body");
+    if (plate) plate.style.maxHeight = `${maxHeight}px`;
+    if (body) {
+      body.removeAttribute("data-edited");
+      fillWindowBody(body, shownWindowText(page.text));
+    }
+    wrap.dataset.modalPage = String(index + 1);
+  });
+  slot.dataset.modalPages = String(pages.length);
+  slot.style.gap = `${MODAL_PAGE_GAP}px`;
+  slot.style.setProperty("--modal-page-width", `${pageWidth}px`);
+  setWindowParts(
+    slot,
+    pages.map((page) => ({ start: page.start, end: page.end })),
+  );
+}
+
+function watchModalStage(root, stage, slot) {
+  if (slot.dataset.modalWatch === "1") return;
+  slot.dataset.modalWatch = "1";
+  const retry = () => {
+    if (!root.isConnected) return;
+    delete slot.dataset.modalFit;
+    fitImageTitleModals(root);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(retry));
+  if (typeof ResizeObserver !== "function") return;
+  const ro = new ResizeObserver(() => {
+    if (!root.isConnected) {
+      ro.disconnect();
+      return;
+    }
+    const next = stageContentBox(stage);
+    if (next.height < 80 || next.width < 160) return;
+    ro.disconnect();
+    retry();
+  });
+  ro.observe(stage);
+}
+
+function fitImageTitleModals(root) {
+  if (!root.classList.contains("layout-image-title--center")) return;
+  const stage = root.querySelector(".layout-image-title__stage");
+  const slot = stage?.querySelector(":scope > .slide-media--modal");
+  if (!stage || !slot || slot.dataset.modalFit === "1") return;
+  const record = windowBodyRecord(slot);
+  const text = record ? record.text : slot.querySelector(".ca-modal__window-body")?.innerText || "";
+  if (!String(text).trim()) {
+    slot.dataset.modalFit = "1";
+    return;
+  }
+  const box = stageContentBox(stage);
+  if (box.width < 160 || box.height < 80) {
+    watchModalStage(root, stage, slot);
+    return;
+  }
+  const copy = root.querySelector(".layout-image-title__copy");
+  const copyWidth = copy?.innerText.trim() ? copy.offsetWidth + 48 : 0;
+  const availW = Math.max(160, box.width - copyWidth);
+  const space = slot.dataset.modalSpace || "hug";
+  const preferred = Number.parseFloat(getComputedStyle(slot).getPropertyValue("--hug-panel-width")) || 520;
+  const fitsAt = (sample, pageWidth) => modalTextFits(slot, sample, pageWidth, box.height);
+
+  let chosen = null;
+  for (let count = 1; count <= MODAL_PAGE_MAX; count += 1) {
+    const pageWidth = modalPageWidth(count, space, preferred, availW);
+    const packed = packWindowPages(text, count, (sample) => fitsAt(sample, pageWidth));
+    if (packed.fit) {
+      chosen = { ...packed, pageWidth };
+      break;
+    }
+    if (count === MODAL_PAGE_MAX) chosen = { ...packed, pageWidth };
+  }
+  slot.dataset.modalFit = "1";
+  if (chosen && chosen.pages.length > 1) applyModalPages(slot, chosen.pages, chosen.pageWidth, box.height);
+
+  if (slot.dataset.modalFont !== "1" && document.fonts && document.fonts.status !== "loaded") {
+    slot.dataset.modalFont = "1";
+    document.fonts.ready.then(() => {
+      if (!slot.isConnected || !root.isConnected) return;
+      if (slot.querySelector('[data-edited="1"]')) return;
+      delete slot.dataset.modalFit;
+      fitImageTitleModals(root);
+    });
+  }
+}
+
 function fitImageTitleMedia(root) {
   const stage = root.querySelector(".layout-image-title__stage");
   const media = root.querySelector("img.layout-image-title__media");
@@ -792,6 +1052,8 @@ function renderImageTitle(content, position = "center", imageSide = "right") {
       </div>
     </div>
   `;
+  const modalSlot = el.querySelector(".slide-media--modal");
+  if (modalSlot && content.modal) rememberWindowBody(modalSlot, content.modal.windowBody || "");
   queueMicrotask(() => fitImageTitleMedia(el));
   return el;
 }
@@ -799,6 +1061,7 @@ function renderImageTitle(content, position = "center", imageSide = "right") {
 export function refreshImageTitleLayouts(root = document) {
   root.querySelectorAll(".layout-image-title").forEach((el) => {
     fitImageTitleMedia(el);
+    fitImageTitleModals(el);
   });
   refreshTextlessSplits(root);
 }

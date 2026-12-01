@@ -794,6 +794,49 @@ body.is-presenting:-webkit-full-screen .present-deck:hover .present-deck__chrome
   flex: 1 1 auto;
 }
 
+/* LY-15: extra plates when the window text is taller than the stage. */
+.layout-image-title--center .layout-image-title__stage > .slide-media--modal[data-modal-pages] {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  flex: 0 1 auto;
+}
+
+.layout-image-title--solo.layout-image-title--center .layout-image-title__stage > .slide-media--modal[data-modal-pages] {
+  max-width: 100%;
+  width: fit-content;
+  height: auto;
+}
+
+.layout-image-title--center .slide-media--modal[data-modal-pages] .slide-media__modal {
+  display: flex;
+  flex: 0 0 var(--modal-page-width);
+  width: var(--modal-page-width);
+  max-width: var(--modal-page-width);
+  min-width: 0;
+  height: auto;
+  max-height: 100%;
+}
+
+.layout-image-title--center .slide-media--modal[data-modal-pages] .ca-modal {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.layout-image-title--center .slide-media--modal[data-modal-pages] .ca-modal__window {
+  max-width: 100%;
+  overflow: hidden;
+  min-height: 0;
+}
+
 .deck-workspace[data-mode="edit"] .slide-tile__stage .slide {
   pointer-events: none;
 }

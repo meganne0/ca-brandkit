@@ -144,6 +144,28 @@ function modalMetrics(modal) {
   return { space, bodySize, widthPx, bodyPx };
 }
 
+const modalWindowMemory = new WeakMap();
+
+/** Remember the authored window text so a display split can be saved intact. */
+export function rememberWindowBody(slot, text) {
+  if (!slot) return;
+  modalWindowMemory.set(slot, { text: String(text ?? ""), parts: [] });
+}
+
+export function setWindowParts(slot, parts) {
+  const rec = modalWindowMemory.get(slot);
+  if (rec) rec.parts = parts;
+}
+
+export function windowBodyRecord(slot) {
+  return modalWindowMemory.get(slot) || null;
+}
+
+export function fillWindowBody(el, text) {
+  if (!el) return;
+  el.innerHTML = withBreaks(text);
+}
+
 function hugMarkup(modal = {}) {
   const data = { ...freshHugModal(), ...(modal || {}) };
   const { space, bodySize, widthPx, bodyPx } = modalMetrics(data);
@@ -193,12 +215,38 @@ export function renderSlideMedia({ slot, index = null, className = "", frameClas
   </div>`;
 }
 
+function plainField(el) {
+  return el.innerText.replace(/\u00a0/g, " ").replace(/\n$/, "").replace(/\s+$/g, "").replace(/^\s+/g, "");
+}
+
+function readWindowBody(slot) {
+  const rec = slot ? windowBodyRecord(slot) : null;
+  const parts = slot ? [...slot.querySelectorAll('[data-modal-field="windowBody"]')] : [];
+  if (rec && parts.every((el) => el.dataset.edited !== "1")) return rec.text;
+  if (rec && rec.parts.length && rec.parts.length === parts.length) {
+    let cursor = 0;
+    let out = "";
+    parts.forEach((el, i) => {
+      const part = rec.parts[i];
+      out += rec.text.slice(cursor, part.start);
+      out += el.dataset.edited === "1" ? el.innerText.replace(/\u00a0/g, " ").replace(/\n$/, "") : rec.text.slice(part.start, part.end);
+      cursor = part.end;
+    });
+    out += rec.text.slice(cursor);
+    return out;
+  }
+  return parts[0] ? plainField(parts[0]) : "";
+}
+
 export function readModalFrom(root) {
+  const slot = root.classList?.contains("slide-media") ? root : root.closest?.(".slide-media") || root;
   const fields = {};
-  root.querySelectorAll("[data-modal-field]").forEach((el) => {
-    fields[el.dataset.modalField] = el.innerText.replace(/\u00a0/g, " ").replace(/\s+$/g, "").replace(/^\s+/g, "");
+  slot.querySelectorAll("[data-modal-field]").forEach((el) => {
+    const name = el.dataset.modalField;
+    if (name === "windowBody" || name in fields) return;
+    fields[name] = plainField(el);
   });
-  const plate = root.querySelector(".ca-modal") || root;
+  const plate = slot.querySelector(".ca-modal") || slot;
   const space = normalizeModalSpace({ space: plate.dataset.modalSpace });
   const bodySize = normalizeModalBodySize({ bodySize: plate.dataset.modalBodySize });
   return {
@@ -206,7 +254,7 @@ export function readModalFrom(root) {
     subtitle: fields.subtitle || "",
     body: fields.body || "",
     windowTitle: fields.windowTitle || "",
-    windowBody: fields.windowBody || "",
+    windowBody: readWindowBody(slot),
     space,
     bodySize,
     width: /^\d+$/.test(space) ? space : "520",
