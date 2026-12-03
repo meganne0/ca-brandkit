@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-03T19:47:16.305Z",
-  "publishId": "dec-7-1796327236297",
+  "savedAt": "2026-12-03T20:50:53.481Z",
+  "publishId": "dec-7-1796331053465",
   "slides": [
     {
       "title": "Cover",
@@ -909,7 +909,7 @@
         "sectionTitle": "Delivery",
         "title": "Exposure Detected",
         "subtitle": "June 23, 2026",
-        "text": "A disclosure email was sent to Université Laval detailing the MFA session and browser cookie artifact via Evergina infostealer",
+        "text": "A disclosure email was sent to Université Laval detailing the MFA session and browser cookie artifact",
         "shots": [
           {
             "kind": "modal",
