@@ -140,13 +140,13 @@
     </div>
 
     <script type="module">
-      import { initEditableSlideBoard } from "../js/components/slide-board.js?v=55";
+      import { initEditableSlideBoard } from "../js/components/slide-board.js?v=56";
       import {
         refreshImageTitleLayouts,
         refreshFlowFunnels,
-      } from "../js/layouts.js?v=155";
+      } from "../js/layouts.js?v=156";
       import { enableInlineEditing } from "../js/slide-inline-edit.js?v=9";
-      import { mountSlideContentForm } from "../js/slide-content-form.js?v=21";
+      import { mountSlideContentForm } from "../js/slide-content-form.js?v=22";
       import {
         isPresentMode,
         startPresentMode,
@@ -342,26 +342,11 @@
         return embedded;
       }
 
-      const DARK_SLIDE_BG = {
-        "BG-01": "DS-01",
-        "BG-02": "DS-01",
-        "BG-03": "DS-03",
-        "BG-04": "DS-04",
-        "BG-05": "DS-05",
-        "BG-06": "DS-06",
-        "BG-07": "DS-10",
-        "BG-08": "DS-10",
-        "BG-09": "DS-09",
-        "BG-10": "DS-10",
-        "BG-11": "DS-11",
-        "BG-12": "DS-10",
-      };
-
       const slides = [];
       const boardApi = initEditableSlideBoard({
         board,
         slides,
-        mapBackground: (bg) => DARK_SLIDE_BG[bg] || bg,
+        darkSlides: true,
         onOpen: handleOpen,
         onEdit: editFromMenu,
         onChange: (count) => {

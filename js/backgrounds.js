@@ -262,6 +262,30 @@ const DARK_SLIDE_ALIAS = {
   "DS-12": "DS-10",
 };
 
+/** Light slide recipes → matching Dark Slides recipes (DS-02/07/08/12 collapse). */
+export const DARK_SLIDE_FROM_BG = {
+  "BG-01": "DS-01",
+  "BG-02": "DS-01",
+  "BG-03": "DS-03",
+  "BG-04": "DS-04",
+  "BG-05": "DS-05",
+  "BG-06": "DS-06",
+  "BG-07": "DS-10",
+  "BG-08": "DS-10",
+  "BG-09": "DS-09",
+  "BG-10": "DS-10",
+  "BG-11": "DS-11",
+  "BG-12": "DS-10",
+};
+
+export function toDarkSlideBackground(bg) {
+  const id = String(bg || "").trim();
+  if (!id) return "DS-01";
+  if (DARK_SLIDE_FROM_BG[id]) return DARK_SLIDE_FROM_BG[id];
+  if (DARK_SLIDE_ALIAS[id]) return DARK_SLIDE_ALIAS[id];
+  return id;
+}
+
 export const BACKGROUNDS = {
   ...SLIDE_BACKGROUNDS,
   ...Object.fromEntries(

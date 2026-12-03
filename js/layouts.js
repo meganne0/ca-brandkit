@@ -1857,6 +1857,9 @@ function renderFlowOrbit(content) {
   };
 
   const focusPhase = parsePhaseIndex(content.focusPhase);
+  const highlightPhase = parsePhaseIndex(
+    content.highlightPhase ?? content.strokePhase,
+  );
   /** Progressive overview: show phases 0..N with stroke on N (prep stays visible).
    *  Special values: "none" / "all" → both sides clear with no stroke highlight. */
   const revealRaw = content.revealThroughPhase ?? content.revealThrough;
@@ -2428,13 +2431,19 @@ function renderFlowOrbit(content) {
     `;
   } else {
     const strokeClass = (phaseIndex) => {
-      if (phaseStrokeOff || orbitPanelSide) return "";
+      if (orbitPanelSide) return "";
+      if (highlightPhase != null) {
+        return highlightPhase === phaseIndex ? " is-stroke-on" : "";
+      }
+      if (phaseStrokeOff) return "";
       if (progressive) return revealThrough === phaseIndex ? " is-stroke-on" : "";
       if (focusPhase == null && phaseIndex === 0) return " is-stroke-on";
       return "";
     };
     const blurClass = (phaseIndex) => {
-      if (focusPhase != null || phaseStrokeOff || orbitPanelSide) return "";
+      if (focusPhase != null || orbitPanelSide) return "";
+      if (highlightPhase != null) return "";
+      if (phaseStrokeOff) return "";
       if (progressive) return phaseIndex > revealThrough ? " is-phase-blurred" : "";
       return phaseIndex > 0 ? " is-phase-blurred" : "";
     };

@@ -3,13 +3,13 @@
  * duplicate/delete, drag to reorder, add via layout picker.
  */
 
-import { renderBackground } from "../backgrounds.js?v=58";
+import { renderBackground, toDarkSlideBackground } from "../backgrounds.js?v=59";
 import {
   LAYOUTS,
   renderLayout,
   refreshImageTitleLayouts,
   refreshFlowFunnels,
-} from "../layouts.js?v=155";
+} from "../layouts.js?v=156";
 import { LAYOUT_SAMPLES } from "../layout-samples.js?v=16";
 import { initImageLightbox } from "./lightbox.js?v=28";
 
@@ -174,7 +174,13 @@ export function initEditableSlideBoard({
   desc = "Click to enlarge · right-click to edit · drag to reorder",
   enableAdd = true,
   mapBackground = (bg) => bg,
+  darkSlides = false,
 }) {
+  const resolveBg = (bg, { fromPicker = false } = {}) => {
+    const mapped = mapBackground(bg);
+    if (darkSlides || fromPicker) return toDarkSlideBackground(mapped);
+    return mapped;
+  };
   /** @type {{ tile: HTMLElement, slide: HTMLElement, stage: HTMLElement }[]} */
   const entries = [];
   let dragTile = null;
@@ -265,7 +271,7 @@ export function initEditableSlideBoard({
       const slide = document.createElement("div");
       slide.className = "slide";
       slide.dataset.layout = recipeId;
-      slide.dataset.bg = mapBackground(sample.bg);
+      slide.dataset.bg = resolveBg(sample.bg, { fromPicker: true });
       slide.dataset.content = JSON.stringify(sample.content);
       const layers = document.createElement("div");
       layers.className = "slide-layers";
@@ -337,7 +343,7 @@ export function initEditableSlideBoard({
     slide.className = "slide";
     slide.dataset.title = overrides?.title || layout.label;
     slide.dataset.layout = layoutId;
-    slide.dataset.bg = mapBackground(overrides?.bg || sample.bg);
+    slide.dataset.bg = resolveBg(overrides?.bg || sample.bg, { fromPicker: true });
     slide.dataset.content = JSON.stringify(overrides?.content ?? sample.content);
     const layers = document.createElement("div");
     layers.className = "slide-layers";
@@ -351,7 +357,7 @@ export function initEditableSlideBoard({
     slide.className = "slide";
     slide.dataset.title = def.title || LAYOUTS[def.layout]?.label || def.layout;
     slide.dataset.layout = def.layout;
-    slide.dataset.bg = mapBackground(def.bg);
+    slide.dataset.bg = resolveBg(def.bg);
     slide.dataset.content = JSON.stringify(def.content ?? {});
     const layers = document.createElement("div");
     layers.className = "slide-layers";

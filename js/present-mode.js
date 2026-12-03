@@ -4,7 +4,7 @@
  * Also supports ?present=1 for a dedicated present URL.
  */
 
-import { refreshImageTitleLayouts, refreshFlowFunnels } from "./layouts.js?v=155";
+import { refreshImageTitleLayouts, refreshFlowFunnels } from "./layouts.js?v=156";
 
 const AUTH_KEY = "ca-brandkit-auth-v3";
 

@@ -920,6 +920,8 @@ function readContentFromForm(form, layout, base = {}) {
       }
       if (base.revealThrough != null) target.revealThrough = base.revealThrough;
       if (base.focusPhase != null) target.focusPhase = base.focusPhase;
+      if (base.highlightPhase != null) target.highlightPhase = base.highlightPhase;
+      if (base.strokePhase != null) target.strokePhase = base.strokePhase;
       if (Array.isArray(base.phaseTitles)) target.phaseTitles = base.phaseTitles;
       if (Array.isArray(base.stepLabels)) target.stepLabels = base.stepLabels;
       if (base.phased != null) target.phased = base.phased;
