@@ -1906,8 +1906,10 @@ function renderFlowOrbit(content) {
 
   const parsePhaseIndex = (raw) => {
     if (raw === 0 || raw === "0" || raw === "prep" || raw === "preparation") return 0;
+    if (raw === "prep-collection" || raw === "early") return 0;
     if (raw === 1 || raw === "1" || raw === "collection") return 1;
     if (raw === 2 || raw === "2" || raw === "breach") return 2;
+    if (raw === "breach-post" || raw === "late") return 2;
     if (
       raw === 3 ||
       raw === "3" ||
@@ -1920,9 +1922,14 @@ function renderFlowOrbit(content) {
   };
 
   const focusPhase = parsePhaseIndex(content.focusPhase);
-  const highlightPhase = parsePhaseIndex(
-    content.highlightPhase ?? content.strokePhase,
-  );
+  const highlightRaw = content.highlightPhase ?? content.strokePhase;
+  const highlightIsOff =
+    highlightRaw === "none" ||
+    highlightRaw === "off" ||
+    highlightRaw === false ||
+    (content.phaseHighlight === false &&
+      (highlightRaw == null || highlightRaw === ""));
+  const highlightPhase = highlightIsOff ? null : parsePhaseIndex(highlightRaw);
   /** Progressive overview: show phases 0..N with stroke on N (prep stays visible).
    *  Special values: "none" / "all" → both sides clear with no stroke highlight. */
   const revealRaw = content.revealThroughPhase ?? content.revealThrough;
@@ -2495,6 +2502,7 @@ function renderFlowOrbit(content) {
   } else {
     const strokeClass = (phaseIndex) => {
       if (orbitPanelSide) return "";
+      if (highlightIsOff) return "";
       if (highlightPhase != null) {
         return highlightPhase === phaseIndex ? " is-stroke-on" : "";
       }
@@ -2505,7 +2513,7 @@ function renderFlowOrbit(content) {
     };
     const blurClass = (phaseIndex) => {
       if (focusPhase != null || orbitPanelSide) return "";
-      if (highlightPhase != null) return "";
+      if (highlightIsOff || highlightPhase != null) return "";
       if (phaseStrokeOff) return "";
       if (progressive) return phaseIndex > revealThrough ? " is-phase-blurred" : "";
       return phaseIndex > 0 ? " is-phase-blurred" : "";
@@ -2587,20 +2595,27 @@ function renderFlowOrbit(content) {
         </section>`
       : "";
 
-    const mergedEarlyStroke =
-      phaseStrokeOff || orbitPanelSide
-        ? ""
-        : progressive && (revealThrough === 0 || revealThrough === 1)
-          ? " is-stroke-on"
-          : strokeClass(0);
-    const mergedEarlyBlur =
-      phaseStrokeOff || orbitPanelSide
-        ? ""
-        : progressive && revealThrough != null && revealThrough < 0
-          ? " is-phase-blurred"
-          : progressive
-            ? ""
-            : blurClass(0);
+    const mergedEarlyStroke = (() => {
+      if (orbitPanelSide) return "";
+      if (highlightIsOff) return "";
+      if (highlightPhase != null) {
+        return highlightPhase === 0 || highlightPhase === 1 ? " is-stroke-on" : "";
+      }
+      if (phaseStrokeOff) return "";
+      if (progressive) {
+        return revealThrough === 0 || revealThrough === 1 ? " is-stroke-on" : "";
+      }
+      return strokeClass(0);
+    })();
+    const mergedEarlyBlur = (() => {
+      if (orbitPanelSide || highlightIsOff || highlightPhase != null) return "";
+      if (phaseStrokeOff) return "";
+      if (progressive && revealThrough != null && revealThrough < 0) {
+        return " is-phase-blurred";
+      }
+      if (progressive) return "";
+      return blurClass(0);
+    })();
     const mergedEarlyTitle = [
       phaseTitles[0] ?? "Preparation",
       phaseTitles[1] ?? "Collection",
@@ -2644,20 +2659,27 @@ function renderFlowOrbit(content) {
         </section>`
       : "";
 
-    const mergedLateStroke =
-      phaseStrokeOff || orbitPanelSide
-        ? ""
-        : progressive && (revealThrough === 2 || revealThrough === 3)
-          ? " is-stroke-on"
-          : strokeClass(2);
-    const mergedLateBlur =
-      phaseStrokeOff || orbitPanelSide
-        ? ""
-        : progressive && revealThrough != null && revealThrough < 2
-          ? " is-phase-blurred"
-          : progressive
-            ? ""
-            : blurClass(2);
+    const mergedLateStroke = (() => {
+      if (orbitPanelSide) return "";
+      if (highlightIsOff) return "";
+      if (highlightPhase != null) {
+        return highlightPhase === 2 || highlightPhase === 3 ? " is-stroke-on" : "";
+      }
+      if (phaseStrokeOff) return "";
+      if (progressive) {
+        return revealThrough === 2 || revealThrough === 3 ? " is-stroke-on" : "";
+      }
+      return strokeClass(2);
+    })();
+    const mergedLateBlur = (() => {
+      if (orbitPanelSide || highlightIsOff || highlightPhase != null) return "";
+      if (phaseStrokeOff) return "";
+      if (progressive && revealThrough != null && revealThrough < 2) {
+        return " is-phase-blurred";
+      }
+      if (progressive) return "";
+      return blurClass(2);
+    })();
     const mergedLateTitle = [
       phaseTitles[2] ?? "Breach",
       phaseTitles[3] ?? "Post-Breach",

@@ -55,6 +55,61 @@ function severitySelect(name, value) {
   `;
 }
 
+function orbitHighlightValue(c, merged) {
+  const raw = c.highlightPhase ?? c.strokePhase;
+  if (
+    raw === "none" ||
+    raw === "off" ||
+    (c.phaseHighlight === false && (raw == null || raw === ""))
+  ) {
+    return "none";
+  }
+  const reveal = c.revealThroughPhase ?? c.revealThrough;
+  if (merged) {
+    if (
+      ["prep", "preparation", "collection", "prep-collection", "early", 0, 1, "0", "1"].includes(
+        raw,
+      )
+    ) {
+      return "prep-collection";
+    }
+    if (
+      [
+        "breach",
+        "post-breach",
+        "publication",
+        "breach-post",
+        "late",
+        2,
+        3,
+        "2",
+        "3",
+      ].includes(raw)
+    ) {
+      return "breach-post";
+    }
+    if (reveal === "none" || reveal === "all") return "none";
+    if (reveal === "prep" || reveal === "preparation" || reveal === "collection") {
+      return "prep-collection";
+    }
+    return "breach-post";
+  }
+  if (raw === "prep-collection" || raw === "prep" || raw === "preparation" || raw === 0 || raw === "0") {
+    return "prep";
+  }
+  if (raw === "collection" || raw === 1 || raw === "1") return "collection";
+  if (raw === "breach-post" || raw === "breach" || raw === 2 || raw === "2") return "breach";
+  if (raw === "post-breach" || raw === "publication" || raw === 3 || raw === "3") {
+    return "post-breach";
+  }
+  if (reveal === "none" || reveal === "all") return "none";
+  if (reveal === "prep" || reveal === "preparation") return "prep";
+  if (reveal === "collection") return "collection";
+  if (reveal === "breach") return "breach";
+  if (reveal === "post-breach" || reveal === "publication") return "post-breach";
+  return "none";
+}
+
 function choiceField(name, label, value, options) {
   const opts = options
     .map(([id, text]) => `<option value="${esc(id)}" ${value === id ? "selected" : ""}>${esc(text)}</option>`)
@@ -639,6 +694,33 @@ function buildFormHtml(layout, content) {
     }
     const sources = Array.isArray(c.sources) ? c.sources : [];
     const stages = Array.isArray(c.stages) ? c.stages : [];
+    const merged = c.mergePrepCollection === true && c.mergeBreachPostBreach === true;
+    const highlightOptions = merged
+      ? [
+          ["none", "None"],
+          ["prep-collection", "Preparation · Collection"],
+          ["breach-post", "Breach · Post-Breach"],
+        ]
+      : [
+          ["none", "None"],
+          ["prep", "Preparation"],
+          ["collection", "Collection"],
+          ["breach", "Breach"],
+          ["post-breach", "Post-Breach"],
+        ];
+    bits.push(
+      choiceField(
+        "highlightPhase",
+        "Highlighted phase",
+        orbitHighlightValue(c, merged),
+        highlightOptions,
+      ),
+    );
+    if (c.orbitIllustration || c.hideNodeLabels) {
+      bits.push(
+        `<p class="deck-form__note">Node labels stay off the illustrated diagram. Edit sources, stages, outcomes, and impacts here.</p>`,
+      );
+    }
     bits.push(listHeader("Source nodes", "Add source", "add-source"));
     bits.push(`<div class="deck-form__list" data-list="sources">`);
     sources.forEach((source, i) => {
@@ -1043,6 +1125,9 @@ function readContentFromForm(form, layout, base = {}) {
       if (base.focusPhase != null) target.focusPhase = base.focusPhase;
       if (base.highlightPhase != null) target.highlightPhase = base.highlightPhase;
       if (base.strokePhase != null) target.strokePhase = base.strokePhase;
+      if (form.elements.namedItem("highlightPhase")) {
+        target.highlightPhase = val(form, "highlightPhase") || "none";
+      }
       if (Array.isArray(base.phaseTitles)) target.phaseTitles = base.phaseTitles;
       if (Array.isArray(base.stepLabels)) target.stepLabels = base.stepLabels;
       if (base.phased != null) target.phased = base.phased;
