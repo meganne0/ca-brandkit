@@ -3,7 +3,7 @@
  * hugging-screenshot modal. Shared by the slide and the edit panel.
  */
 
-import { loadAssetsCatalog } from "./assets-catalog.js?v=6";
+import { loadAssetsCatalog } from "./assets-catalog.js?v=7";
 import { defaultModalState, withBreaks } from "./modals.js?v=26";
 
 const SCREENSHOT_LABELS = [
@@ -14,12 +14,15 @@ const SCREENSHOT_LABELS = [
   ["remotepc", "SSA phish · RemotePC"],
   ["expired, clean domains", "Expired domain purchase"],
   ["bitcoin", "Bitcoin payment for domains"],
+  ["license killer", "License Killer · KMS tool"],
   ["youtube channel", "YouTube · KMS activator"],
   ["pricing tiers", "Kali365 · pricing tiers"],
   ["report_2026", "Kali365 · report bait"],
   ["supported azure", "Kali365 · Azure login"],
   ["top of the page", "Kali365 · top of page"],
-  ["license killer", "License Killer · KMS tool"],
+  ["akira-raas", "Akira · support chat / negotiation"],
+  ["clickfix lure with code", "ClickFix · code for free ChatGPT"],
+  ["clickfix lure using chatgpt", "ClickFix · ChatGPT lure"],
 ];
 
 let library = [];
@@ -43,21 +46,46 @@ function screenshotLabel(image) {
   return bare.length > 64 ? `${bare.slice(0, 62).trim()}…` : bare;
 }
 
-export const screenshotLibraryReady = loadAssetsCatalog()
-  .then((catalog) => {
-    library = (catalog.images || [])
-      .filter((image) => image.group === "screenshots" && (image.src || image.path))
-      .map((image) => ({
-        src: image.src || image.path,
-        label: screenshotLabel(image),
-      }))
-      .sort((a, b) => a.label.localeCompare(b.label));
-    return library;
-  })
-  .catch(() => {
-    library = [];
-    return library;
-  });
+function libraryFromImages(images) {
+  const seen = new Set();
+  const next = [];
+  for (const image of images) {
+    const src = image.src || image.path;
+    if (!src) continue;
+    const key = imageKey(src);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    next.push({ src, label: screenshotLabel(image) });
+  }
+  next.sort((a, b) => a.label.localeCompare(b.label));
+  return next;
+}
+
+async function loadFolderScreenshots() {
+  const res = await fetch("/api/screenshots", { cache: "no-store" });
+  if (!res.ok) return [];
+  const data = await res.json();
+  return Array.isArray(data.images) ? data.images : [];
+}
+
+async function loadCatalogScreenshots() {
+  const catalog = await loadAssetsCatalog();
+  return (catalog.images || []).filter(
+    (image) => image.group === "screenshots" && (image.src || image.path),
+  );
+}
+
+export const screenshotLibraryReady = Promise.allSettled([
+  loadFolderScreenshots(),
+  loadCatalogScreenshots(),
+]).then((results) => {
+  const images = [];
+  for (const result of results) {
+    if (result.status === "fulfilled") images.push(...result.value);
+  }
+  library = libraryFromImages(images);
+  return library;
+});
 
 function esc(value) {
   return String(value ?? "")

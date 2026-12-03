@@ -9,8 +9,8 @@ import {
   renderLayout,
   refreshImageTitleLayouts,
   refreshFlowFunnels,
-} from "../layouts.js?v=153";
-import { LAYOUT_SAMPLES } from "../layout-samples.js?v=15";
+} from "../layouts.js?v=155";
+import { LAYOUT_SAMPLES } from "../layout-samples.js?v=16";
 import { initImageLightbox } from "./lightbox.js?v=28";
 
 function refreshSlideExtras(root) {

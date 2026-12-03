@@ -14,7 +14,7 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/light/style.css"
     />
-    <link rel="stylesheet" href="css/slides.css?v=95" />
+    <link rel="stylesheet" href="css/slides.css?v=96" />
       <script src="js/auth-gate.js?v=6"></script>
 </head>
   <body>
@@ -150,21 +150,10 @@
         <section
           class="slide"
           id="slide-11"
-          data-title="Three steps"
+          data-title="Steps"
           data-layout="LY-09"
           data-bg="BG-09"
           data-content='{"number":"03","sectionTitle":"Detection","title":"From signal to defense","subtitle":"A three-step loop for turning exposure into action.","steps":[{"title":"Observe","icon":"ph-eye","description":"Monitor where credentials and identity assets are actively collected."},{"title":"Correlate","icon":"ph-graph","description":"Connect exposed identities to attacker infrastructure and intent."},{"title":"Defend","icon":"ph-shield-check","description":"Trigger focused action before access becomes a breach."}]}'
-        >
-          <div class="slide-layers" aria-hidden="true"></div>
-        </section>
-
-        <section
-          class="slide"
-          id="slide-12"
-          data-title="Four steps"
-          data-layout="LY-10"
-          data-bg="BG-12"
-          data-content='{"number":"03","sectionTitle":"Detection","title":"The prebreach workflow","subtitle":"How CyberArmor moves from raw signal to focused response.","steps":[{"title":"Collect","icon":"ph-download-simple","description":"Capture active credential-harvesting signals."},{"title":"Enrich","icon":"ph-circles-three-plus","description":"Add identity, infrastructure, and campaign context."},{"title":"Prioritize","icon":"ph-ranking","description":"Surface the exposures with the highest operational risk."},{"title":"Respond","icon":"ph-lightning","description":"Take focused action before attackers gain access."}]}'
         >
           <div class="slide-layers" aria-hidden="true"></div>
         </section>
@@ -303,11 +292,11 @@
     </div>
 
     <script type="module">
-      import { initEditableSlideBoard } from "./js/components/slide-board.js?v=41";
+      import { initEditableSlideBoard } from "./js/components/slide-board.js?v=42";
       import {
         refreshImageTitleLayouts,
         refreshFlowFunnels,
-      } from "./js/layouts.js?v=89";
+      } from "./js/layouts.js?v=155";
 
       const board = document.getElementById("board");
       const source = document.getElementById("slide-source");

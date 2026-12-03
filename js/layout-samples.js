@@ -167,40 +167,6 @@ export const LAYOUT_SAMPLES = {
             ],
           },
         },
-        "LY-10": {
-          bg: "BG-12",
-          content: {
-            number: "03",
-            sectionTitle: "Detection",
-            title: "The prebreach workflow",
-            subtitle: "How CyberArmor moves from raw signal to focused response.",
-            steps: [
-              {
-                title: "Collect",
-                icon: "ph-download-simple",
-                description: "Capture active credential-harvesting signals.",
-              },
-              {
-                title: "Enrich",
-                icon: "ph-circles-three-plus",
-                description:
-                  "Add identity, infrastructure, and campaign context.",
-              },
-              {
-                title: "Prioritize",
-                icon: "ph-ranking",
-                description:
-                  "Surface the exposures with the highest operational risk.",
-              },
-              {
-                title: "Respond",
-                icon: "ph-lightning",
-                description:
-                  "Take focused action before attackers gain access.",
-              },
-            ],
-          },
-        },
         "LY-11": {
           bg: "BG-01",
           content: {

@@ -11,6 +11,8 @@ MAX_BYTES = 20 * 1024 * 1024
 ALLOWED = {
     "drafts/dec-7.html",
     "drafts/dec-7.slides.json",
+    "drafts/dec-7-og.html",
+    "drafts/dec-7-og.slides.json",
     "drafts/prebreach-intro.html",
     "drafts/prebreach-intro.slides.json",
     "drafts/monthly-check-in.html",
@@ -56,6 +58,35 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
         self.wfile.write(payload)
+
+    def do_GET(self):
+        path = self.path.split("?", 1)[0]
+        if path == "/api/screenshots":
+            folder = ROOT / "visual assets" / "screenshots"
+            images = []
+            if folder.is_dir():
+                for file in sorted(folder.iterdir(), key=lambda p: p.name.lower()):
+                    if not file.is_file():
+                        continue
+                    if file.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}:
+                        continue
+                    rel = file.relative_to(ROOT).as_posix()
+                    images.append(
+                        {
+                            "src": "/" + "/".join(part.replace(" ", "%20") for part in rel.split("/")),
+                            "path": rel,
+                            "label": file.stem,
+                        }
+                    )
+            payload = json.dumps({"images": images}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        super().do_GET()
 
 
 if __name__ == "__main__":

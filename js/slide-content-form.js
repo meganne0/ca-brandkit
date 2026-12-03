@@ -12,7 +12,7 @@ import {
   normalizeModalSpace,
   openSlideMediaMenu,
   slideMediaKind,
-} from "./slide-media.js?v=4";
+} from "./slide-media.js?v=5";
 
 function esc(value) {
   return String(value ?? "")
@@ -97,11 +97,88 @@ function mediaControl(slot, label, record, index = null) {
   `;
 }
 
-function listHeader(title, addLabel, addAction) {
+function listHeader(title, addLabel, addAction, { disabled = false } = {}) {
   return `
     <div class="deck-form__list-head">
       <h3 class="deck-form__list-title">${esc(title)}</h3>
-      <button type="button" class="deck-form__btn" data-action="${esc(addAction)}">${esc(addLabel)}</button>
+      <button type="button" class="deck-form__btn" data-action="${esc(addAction)}" ${disabled ? "disabled" : ""}>${esc(addLabel)}</button>
+    </div>
+  `;
+}
+
+const STEP_BOX_MAX = 6;
+
+const STEP_ICONS = [
+  ["ph-eye", "Eye"],
+  ["ph-magnifying-glass", "Search"],
+  ["ph-graph", "Graph"],
+  ["ph-chart-line", "Chart"],
+  ["ph-shield-check", "Shield check"],
+  ["ph-shield", "Shield"],
+  ["ph-lock", "Lock"],
+  ["ph-key", "Key"],
+  ["ph-fingerprint", "Fingerprint"],
+  ["ph-warning", "Warning"],
+  ["ph-bug", "Bug"],
+  ["ph-target", "Target"],
+  ["ph-lightning", "Lightning"],
+  ["ph-download-simple", "Download"],
+  ["ph-circles-three-plus", "Network"],
+  ["ph-ranking", "Ranking"],
+  ["ph-check-circle", "Check"],
+  ["ph-users", "People"],
+  ["ph-globe", "Globe"],
+  ["ph-database", "Database"],
+  ["ph-clock", "Clock"],
+  ["ph-bell", "Bell"],
+  ["ph-envelope", "Mail"],
+  ["ph-chat-circle", "Chat"],
+  ["ph-file-text", "File"],
+  ["ph-link", "Link"],
+  ["ph-flag", "Flag"],
+  ["ph-gear", "Settings"],
+  ["ph-arrows-clockwise", "Refresh"],
+  ["ph-list-checks", "Checklist"],
+  ["ph-funnel", "Filter"],
+  ["ph-broadcast", "Broadcast"],
+  ["ph-buildings", "Buildings"],
+  ["ph-cpu", "Processor"],
+  ["ph-path", "Path"],
+  ["ph-sparkle", "Spark"],
+];
+
+function fallbackStepIcon(index, count) {
+  const defaults =
+    count <= 3
+      ? ["ph-eye", "ph-graph", "ph-shield-check"]
+      : ["ph-download-simple", "ph-circles-three-plus", "ph-ranking", "ph-lightning"];
+  return defaults[index] || "";
+}
+
+function iconPicker(name, current) {
+  const raw = String(current ?? "");
+  const selected = /^ph-[a-z0-9-]+$/.test(raw) ? raw : "";
+  const choices = STEP_ICONS.some(([id]) => id === selected)
+    ? STEP_ICONS
+    : selected
+      ? [[selected, selected], ...STEP_ICONS]
+      : STEP_ICONS;
+  const buttons = [
+    `<label class="deck-form__icon deck-form__icon--none" title="No icon">
+      <input type="radio" name="${esc(name)}" value="" ${selected ? "" : "checked"} />
+      None
+    </label>`,
+    ...choices.map(
+      ([id, label]) => `<label class="deck-form__icon" title="${esc(label)}">
+        <input type="radio" name="${esc(name)}" value="${esc(id)}" ${selected === id ? "checked" : ""} />
+        <i class="ph-light ${esc(id)}" aria-hidden="true"></i>
+      </label>`,
+    ),
+  ];
+  return `
+    <div class="deck-form__field">
+      <span class="deck-form__label">Icon</span>
+      <div class="deck-form__icons" role="radiogroup" aria-label="Icon">${buttons.join("")}</div>
     </div>
   `;
 }
@@ -314,10 +391,31 @@ function buildFormHtml(layout, content) {
     return bits.join("");
   }
 
-  if (layout === "LY-09" || layout === "LY-10" || layout === "LY-18" || layout === "LY-19" || layout === "LY-20") {
+  if (layout === "LY-09" || layout === "LY-10") {
     const steps = Array.isArray(c.steps) ? c.steps : [];
-    const max = layout === "LY-09" ? 3 : layout === "LY-10" ? 4 : 8;
-    bits.push(listHeader("Steps", "Add step", "add-step"));
+    bits.push(listHeader("Boxes", "Add box", "add-step", { disabled: steps.length >= STEP_BOX_MAX }));
+    bits.push(`<div class="deck-form__list" data-list="steps">`);
+    steps.forEach((step, i) => {
+      const icon = step.icon == null ? fallbackStepIcon(i, steps.length) : step.icon;
+      bits.push(`
+        <div class="deck-form__card" data-index="${i}">
+          <div class="deck-form__row">
+            <input class="deck-form__input" name="step-title-${i}" value="${esc(step.title ?? "")}" placeholder="Box title" />
+            <button type="button" class="deck-form__btn deck-form__btn--ghost" data-action="remove-step" data-index="${i}" aria-label="Remove box">✕</button>
+          </div>
+          <textarea class="deck-form__input" name="step-desc-${i}" rows="2" placeholder="Description">${esc(step.description ?? "")}</textarea>
+          ${iconPicker(`step-icon-${i}`, icon)}
+        </div>
+      `);
+    });
+    bits.push(`</div>`);
+    return bits.join("");
+  }
+
+  if (layout === "LY-18" || layout === "LY-19" || layout === "LY-20") {
+    const steps = Array.isArray(c.steps) ? c.steps : [];
+    const max = 8;
+    bits.push(listHeader("Steps", "Add step", "add-step", { disabled: steps.length >= max }));
     bits.push(`<input type="hidden" name="steps-max" value="${max}" />`);
     bits.push(`<div class="deck-form__list" data-list="steps">`);
     steps.forEach((step, i) => {
@@ -559,6 +657,9 @@ function buildFormHtml(layout, content) {
 function val(form, name) {
   const el = form.elements.namedItem(name);
   if (!el) return "";
+  if (el instanceof RadioNodeList || (typeof el.length === "number" && el[0]?.type === "radio")) {
+    return String(el.value ?? "").trim();
+  }
   return String(el.value ?? "").trim();
 }
 
@@ -700,7 +801,23 @@ function readContentFromForm(form, layout, base = {}) {
     return next;
   }
 
-  if (layout === "LY-09" || layout === "LY-10" || layout === "LY-18" || layout === "LY-19" || layout === "LY-20") {
+  if (layout === "LY-09" || layout === "LY-10") {
+    const steps = [];
+    let i = 0;
+    while (form.elements.namedItem(`step-title-${i}`)) {
+      steps.push({
+        ...(base.steps?.[i] ?? {}),
+        title: val(form, `step-title-${i}`),
+        description: val(form, `step-desc-${i}`),
+        icon: val(form, `step-icon-${i}`),
+      });
+      i += 1;
+    }
+    next.steps = steps.slice(0, STEP_BOX_MAX);
+    return next;
+  }
+
+  if (layout === "LY-18" || layout === "LY-19" || layout === "LY-20") {
     const steps = [];
     let i = 0;
     while (form.elements.namedItem(`step-title-${i}`)) {
@@ -968,9 +1085,15 @@ function mutateList(layout, content, action) {
   } else if (action === "add-person") {
     next.people = [...(next.people ?? []), { name: "Name", role: "Role", avatar: "" }];
   } else if (action === "add-step") {
-    const max = layout === "LY-09" ? 3 : layout === "LY-10" ? 4 : 8;
+    const max = layout === "LY-09" || layout === "LY-10" ? STEP_BOX_MAX : 8;
     const steps = [...(next.steps ?? [])];
-    if (steps.length < max) steps.push({ title: "New step", description: "" });
+    if (steps.length < max) {
+      steps.push(
+        layout === "LY-09" || layout === "LY-10"
+          ? { title: "New box", description: "", icon: "" }
+          : { title: "New step", description: "" },
+      );
+    }
     next.steps = steps;
   } else if (action === "add-metric") {
     const metrics = [...(next.metrics ?? [])];

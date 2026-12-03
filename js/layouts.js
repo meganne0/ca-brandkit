@@ -7,7 +7,7 @@ import {
   setWindowParts,
   slideMediaKind,
   windowBodyRecord,
-} from "./slide-media.js?v=4";
+} from "./slide-media.js?v=5";
 
 const LOGO_COVER_SRC = "/visual%20assets/logo/logo-vertical-white-orange.svg";
 
@@ -74,17 +74,17 @@ export const LAYOUTS = {
   },
 
   "LY-09": {
-    label: "Three steps",
-    description: "Three Phosphor icons with titles and descriptions. Footer.",
+    label: "Steps",
+    description: "Add or remove boxes. Each box can have an icon, a title, and a description. Footer.",
     footer: true,
-    className: "layout-steps layout-steps--3",
+    className: "layout-steps",
   },
 
   "LY-10": {
-    label: "Four steps",
-    description: "Four Phosphor icons with titles and descriptions. Footer.",
+    label: "Steps",
+    description: "Add or remove boxes. Each box can have an icon, a title, and a description. Footer.",
     footer: true,
-    className: "layout-steps layout-steps--4",
+    className: "layout-steps",
   },
 
   "LY-11": {
@@ -548,27 +548,34 @@ function renderTextBullets(content) {
 }
 
 function stepIcon(name) {
-  const icon = name || "ph-circle";
+  const icon = String(name || "").trim();
+  if (!/^ph-[a-z0-9-]+$/.test(icon)) return "";
   return `<i class="ph-light ${icon} step-card__icon" aria-hidden="true"></i>`;
 }
 
-function renderSteps(content, count) {
-  const el = document.createElement("div");
-  el.className = `slide-content layout-steps layout-steps--${count}`;
-  const steps = (content.steps ?? []).slice(0, count);
+function stepIconName(step, index, count) {
+  if (step && step.icon != null) return step.icon;
   const defaults =
-    count === 3
+    count <= 3
       ? ["ph-eye", "ph-graph", "ph-shield-check"]
       : ["ph-download-simple", "ph-circles-three-plus", "ph-ranking", "ph-lightning"];
+  return defaults[index] || "";
+}
+
+function renderSteps(content) {
+  const el = document.createElement("div");
+  const steps = Array.isArray(content.steps) ? content.steps : [];
+  const count = steps.length;
+  el.className = `slide-content layout-steps layout-steps--${count}`;
 
   el.innerHTML = `
     ${slideHeader(content)}
-    <div class="steps-grid steps-grid--${count}">
+    <div class="steps-grid steps-grid--${count}" style="--step-count:${Math.max(count, 1)}">
       ${steps
         .map(
           (step, index) => `
             <article class="step-card">
-              ${stepIcon(step.icon || defaults[index])}
+              ${stepIcon(stepIconName(step, index, count))}
               <div class="step-card__panel">
                 <p class="type-numeral type-numeral--sm step-card__number">${String(index + 1).padStart(2, "0")}</p>
                 <h3 class="type-h5 step-card__title">${step.title ?? ""}</h3>
@@ -584,11 +591,11 @@ function renderSteps(content, count) {
 }
 
 function renderThreeSteps(content) {
-  return renderSteps(content, 3);
+  return renderSteps(content);
 }
 
 function renderFourSteps(content) {
-  return renderSteps(content, 4);
+  return renderSteps(content);
 }
 
 function safeExternalHref(url) {

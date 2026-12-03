@@ -432,10 +432,63 @@ body.is-presenting:-webkit-full-screen .present-deck:hover .present-deck__chrome
   color: #fff;
 }
 
+.deck-form__btn:disabled,
 .deck-form__btn--ghost:disabled {
   opacity: 0.28;
   cursor: default;
   pointer-events: none;
+}
+
+.deck-form__icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.deck-form__icon {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.2);
+  color: rgba(255, 255, 255, 0.82);
+  cursor: pointer;
+}
+
+.deck-form__icon--none {
+  width: auto;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.deck-form__icon input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.deck-form__icon i {
+  font-size: 20px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.deck-form__icon:has(input:checked) {
+  border-color: var(--ca-orange);
+  color: var(--ca-orange);
+  background: rgba(242, 88, 53, 0.16);
+}
+
+.deck-form__icon:focus-within {
+  box-shadow: 0 0 0 2px rgba(242, 88, 53, 0.45);
 }
 
 .deck-form__note {
@@ -1858,15 +1911,24 @@ body.slide-lightbox-open {
   display: grid;
   align-items: stretch;
   gap: 20px;
+  grid-template-columns: repeat(var(--step-count, 3), minmax(0, 1fr));
 }
 
-.steps-grid--3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.steps-grid--1 {
+  width: min(560px, 100%);
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.steps-grid--4 {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
+.layout-steps--5 .step-card__icon,
+.layout-steps--6 .step-card__icon {
+  font-size: 48px;
+  margin-bottom: 14px;
+}
+
+.layout-steps--5 .step-card__panel,
+.layout-steps--6 .step-card__panel {
+  padding: 28px 22px 32px;
 }
 
 .step-card {

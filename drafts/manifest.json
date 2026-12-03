@@ -14,6 +14,13 @@
     "meta": "25 slides"
   },
   {
+    "title": "Dec 7 OG",
+    "description": "Reference copy of Dec 7. Later edits to Dec 7 stay on that deck.",
+    "href": "drafts/dec-7-og.html",
+    "status": "Draft",
+    "meta": "68 slides"
+  },
+  {
     "title": "Prebreach intro",
     "description": "Draft deck — origin story, attack-path flow, credential theft focus, data types, and demo URLs.",
     "href": "drafts/prebreach-intro.html",
