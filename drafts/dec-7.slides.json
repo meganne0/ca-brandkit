@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-03T18:49:18.993Z",
-  "publishId": "dec-7-1796323758991",
+  "savedAt": "2026-12-03T18:55:41.411Z",
+  "publishId": "dec-7-1796324141383",
   "slides": [
     {
       "title": "Cover",
@@ -1064,20 +1064,39 @@
       }
     },
     {
-      "title": "Metric spotlight",
-      "layout": "LY-11",
+      "title": "Metrics row",
+      "layout": "LY-12",
+      "bg": "DS-04",
+      "content": {
+        "number": "03",
+        "sectionTitle": "Detection",
+        "title": "Look upstream.",
+        "subtitle": "",
+        "metrics": [
+          {
+            "value": "134 days",
+            "text": "Between Université Laval's disclosed exposure and the MedusaLocker announcement.",
+            "source": "",
+            "sourceUrl": ""
+          },
+          {
+            "value": "",
+            "text": "",
+            "source": "",
+            "sourceUrl": ""
+          }
+        ]
+      }
+    },
+    {
+      "title": "Single Line",
+      "layout": "LY-13",
       "bg": "DS-01",
       "content": {
         "number": "03",
         "sectionTitle": "Detection",
-        "title": "",
-        "subtitle": "",
-        "metric": {
-          "value": "134 days",
-          "text": "Between Université Laval's disclosed exposure and the MedusaLocker announcement. \nLook upstream. Remediate earlier.",
-          "source": "",
-          "sourceUrl": ""
-        }
+        "question": "Thank you!",
+        "textSize": "lg"
       }
     }
   ]
