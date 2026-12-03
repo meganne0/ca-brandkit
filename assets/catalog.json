@@ -241,13 +241,6 @@
       "path": "visual assets/background_assets/linkedin/portrait-zoomy-3.png"
     },
     {
-      "id": "screenshots/Akira-RaaS-SupportChat-Negotiationportal",
-      "group": "screenshots",
-      "label": "Akira-RaaS-SupportChat-Negotiationportal",
-      "src": "/visual%20assets/screenshots/Akira-RaaS-SupportChat-Negotiationportal.png",
-      "path": "visual assets/screenshots/Akira-RaaS-SupportChat-Negotiationportal.png"
-    },
-    {
       "id": "screenshots/Clickfix lure using chatgpt",
       "group": "screenshots",
       "label": "Clickfix lure using chatgpt",
@@ -260,6 +253,27 @@
       "label": "Clickfix lure with code for free chatgpt",
       "src": "/visual%20assets/screenshots/Clickfix%20lure%20with%20code%20for%20free%20chatgpt.png",
       "path": "visual assets/screenshots/Clickfix lure with code for free chatgpt.png"
+    },
+    {
+      "id": "screenshots/Akira-Raas-Negotiation20230815a",
+      "group": "screenshots",
+      "label": "Akira-Raas-Negotiation20230815a",
+      "src": "/visual%20assets/screenshots/Akira-Raas-Negotiation20230815a.png",
+      "path": "visual assets/screenshots/Akira-Raas-Negotiation20230815a.png"
+    },
+    {
+      "id": "screenshots/Akira-Raas-Negotiation20230815b",
+      "group": "screenshots",
+      "label": "Akira-Raas-Negotiation20230815b",
+      "src": "/visual%20assets/screenshots/Akira-Raas-Negotiation20230815b.png",
+      "path": "visual assets/screenshots/Akira-Raas-Negotiation20230815b.png"
+    },
+    {
+      "id": "screenshots/Akira-Raas-Negotiation20230815c",
+      "group": "screenshots",
+      "label": "Akira-Raas-Negotiation20230815c",
+      "src": "/visual%20assets/screenshots/Akira-Raas-Negotiation20230815c.png",
+      "path": "visual assets/screenshots/Akira-Raas-Negotiation20230815c.png"
     }
   ],
   "people": [

@@ -3,7 +3,7 @@
  * hugging-screenshot modal. Shared by the slide and the edit panel.
  */
 
-import { loadAssetsCatalog } from "./assets-catalog.js?v=7";
+import { loadAssetsCatalog } from "./assets-catalog.js?v=8";
 import { defaultModalState, withBreaks } from "./modals.js?v=26";
 
 const SCREENSHOT_LABELS = [
@@ -20,7 +20,9 @@ const SCREENSHOT_LABELS = [
   ["report_2026", "Kali365 · report bait"],
   ["supported azure", "Kali365 · Azure login"],
   ["top of the page", "Kali365 · top of page"],
-  ["akira-raas", "Akira · support chat / negotiation"],
+  ["akira-raas-negotiation20230815a", "Akira …a"],
+  ["akira-raas-negotiation20230815b", "Akira …b"],
+  ["akira-raas-negotiation20230815c", "Akira …c"],
   ["clickfix lure with code", "ClickFix · code for free ChatGPT"],
   ["clickfix lure using chatgpt", "ClickFix · ChatGPT lure"],
 ];
@@ -42,8 +44,14 @@ function screenshotLabel(image) {
   const file = imageKey(image.path || image.src || image.label || "");
   const hit = SCREENSHOT_LABELS.find(([needle]) => file.includes(needle));
   if (hit) return hit[1];
-  const bare = file.split("/").pop()?.replace(/\.png$/i, "") || "Screenshot";
-  return bare.length > 64 ? `${bare.slice(0, 62).trim()}…` : bare;
+  const bare =
+    file.split("/").pop()?.replace(/\.(png|jpe?g|webp|gif|svg)$/i, "") ||
+    "Screenshot";
+  if (bare.length <= 64) return bare;
+  const suffix = bare.match(/([a-z]\d*|[a-z0-9]{1,4})$/i)?.[1] || "";
+  const keep = suffix ? 62 - suffix.length : 62;
+  const head = bare.slice(0, Math.max(24, keep)).trim();
+  return suffix ? `${head}…${suffix}` : `${head}…`;
 }
 
 function libraryFromImages(images) {
@@ -75,17 +83,25 @@ async function loadCatalogScreenshots() {
   );
 }
 
-export const screenshotLibraryReady = Promise.allSettled([
-  loadFolderScreenshots(),
-  loadCatalogScreenshots(),
-]).then((results) => {
-  const images = [];
-  for (const result of results) {
-    if (result.status === "fulfilled") images.push(...result.value);
+async function refreshScreenshotLibrary() {
+  try {
+    const folder = await loadFolderScreenshots();
+    if (folder.length) {
+      library = libraryFromImages(folder);
+      return library;
+    }
+  } catch {
+    /* fall back to the catalog */
   }
-  library = libraryFromImages(images);
+  try {
+    library = libraryFromImages(await loadCatalogScreenshots());
+  } catch {
+    library = [];
+  }
   return library;
-});
+}
+
+export const screenshotLibraryReady = refreshScreenshotLibrary();
 
 function esc(value) {
   return String(value ?? "")
@@ -392,14 +408,18 @@ function showMainMenu(onChoose) {
     if (!file?.src) return;
     onChoose({ kind: "image", src: file.src, alt: file.alt });
   };
-  menuEl.querySelector('[data-choice="library"]').onclick = () => showLibrary(onChoose);
+  menuEl.querySelector('[data-choice="library"]').onclick = () => {
+    void showLibrary(onChoose);
+  };
   menuEl.querySelector('[data-choice="modal"]').onclick = () => {
     closeSlideMediaMenu();
     onChoose({ kind: "modal", modal: freshHugModal() });
   };
 }
 
-function showLibrary(onChoose) {
+async function showLibrary(onChoose) {
+  if (!menuEl) return;
+  await refreshScreenshotLibrary();
   if (!menuEl) return;
   const items = library
     .map(

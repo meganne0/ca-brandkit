@@ -4,6 +4,7 @@
 import json
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent
 PORT = 8765
@@ -71,9 +72,13 @@ class Handler(SimpleHTTPRequestHandler):
                     if file.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}:
                         continue
                     rel = file.relative_to(ROOT).as_posix()
+                    encoded = "/".join(
+                        quote(part, safe="") for part in rel.split("/")
+                    )
+                    stamp = int(file.stat().st_mtime)
                     images.append(
                         {
-                            "src": "/" + "/".join(part.replace(" ", "%20") for part in rel.split("/")),
+                            "src": f"/{encoded}?v={stamp}",
                             "path": rel,
                             "label": file.stem,
                         }

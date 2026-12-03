@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-03T05:39:09.999Z",
-  "publishId": "dec-7-1796276349978",
+  "savedAt": "2026-12-03T16:25:01.029Z",
+  "publishId": "dec-7-1796315101011",
   "slides": [
     {
       "title": "Cover",
@@ -409,9 +409,26 @@
         "number": "",
         "sectionTitle": "",
         "title": "Ransomware-as-a-Service",
-        "subtitle": "Encryption/decryption, dedicated negotiation support, payment portals",
-        "image": "/visual%20assets/screenshots/Akira-RaaS-SupportChat-Negotiationportal.png",
+        "subtitle": "Encryption/decryption, \nnegotiation support, payment portals",
+        "image": "/visual%20assets/screenshots/Akira-Raas-Negotiation20230815a.png",
         "alt": "Akira · support chat / negotiation",
+        "text": "",
+        "imageSide": "right",
+        "mediaKind": "image",
+        "modal": null
+      }
+    },
+    {
+      "title": "Image title · center",
+      "layout": "LY-15",
+      "bg": "DS-01",
+      "content": {
+        "number": "",
+        "sectionTitle": "",
+        "title": "",
+        "subtitle": "",
+        "image": "/visual%20assets/screenshots/Akira-Raas-Negotiation20230815c.png?v=1796314302",
+        "alt": "Akira …c",
         "text": "",
         "imageSide": "right",
         "mediaKind": "image",

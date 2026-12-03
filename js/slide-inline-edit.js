@@ -7,7 +7,7 @@ import {
   applyMediaChoice,
   openSlideMediaMenu,
   readModalFrom,
-} from "./slide-media.js?v=5";
+} from "./slide-media.js?v=7";
 
 function parseContent(slide) {
   try {
