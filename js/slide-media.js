@@ -4,7 +4,12 @@
  */
 
 import { loadAssetsCatalog } from "./assets-catalog.js?v=10";
-import { defaultModalState, withBreaks } from "./modals.js?v=26";
+import {
+  defaultModalState,
+  normalizeTimeline,
+  timelineMarkup,
+  withBreaks,
+} from "./modals.js?v=34";
 
 const SCREENSHOT_LABELS = [
   ["cra phish", "CRA phish · remote monitoring installer"],
@@ -134,16 +139,19 @@ function esc(value) {
 
 export function slideMediaKind(record) {
   if (!record || typeof record !== "object") return "";
+  if (record.kind === "timeline" || record.mediaKind === "timeline") return "timeline";
   if (record.kind === "modal" || record.mediaKind === "modal") return "modal";
   if (record.kind === "image" || record.mediaKind === "image") return "image";
   const src = record.src || record.image || "";
   if (src) return "image";
   if (record.modal) return "modal";
+  if (record.timeline) return "timeline";
   return "";
 }
 
 export function mediaTriggerLabel(record) {
   const kind = slideMediaKind(record);
+  if (kind === "timeline") return "Timeline";
   if (kind === "modal") return "Hugging screenshot";
   if (kind === "image") {
     const src = record.src || record.image || "";
@@ -191,6 +199,10 @@ export function freshHugModal() {
     bodySize: "sm",
     width: "520",
   };
+}
+
+export function freshTimeline() {
+  return normalizeTimeline(defaultModalState().timeline);
 }
 
 function clearButton() {
@@ -265,6 +277,9 @@ export function renderSlideMedia({ slot, index = null, className = "", frameClas
   const alt = record.alt || "";
   const indexAttr = index == null ? "" : ` data-shot-index="${index}"`;
   const attrs = `data-media-slot="${esc(slot)}" data-media-kind="${kind}"${indexAttr}`;
+  if (kind === "timeline") {
+    return `<div class="slide-media slide-media--modal slide-media--timeline ${className}" ${attrs}>${timelineMarkup(record.timeline, { editable: true })}${clearButton()}</div>`;
+  }
   if (kind === "modal") {
     const { space, bodySize, widthPx, bodyPx } = modalMetrics(record.modal);
     return `<div class="slide-media slide-media--modal ${className}" ${attrs} data-modal-space="${space}" data-modal-body-size="${bodySize}" style="--hug-panel-width:${widthPx}px;--modal-body-size:${bodyPx}">${hugMarkup(record.modal)}${clearButton()}</div>`;
@@ -303,6 +318,28 @@ function readWindowBody(slot) {
   return parts[0] ? plainField(parts[0]) : "";
 }
 
+export function readTimelineFrom(root) {
+  const slot = root.classList?.contains("slide-media") ? root : root.closest?.(".slide-media") || root;
+  const title = slot.querySelector('[data-timeline-field="title"]');
+  const nodes = [...slot.querySelectorAll("[data-timeline-node]")].map((item) => {
+    const field = (name) => {
+      const el = item.querySelector(`[data-timeline-field="${name}"]`);
+      return el ? plainField(el) : "";
+    };
+    return {
+      title: field("nodeTitle"),
+      date: field("date"),
+      employeeName: field("employeeName"),
+      ip: field("ip"),
+      color: item.dataset.nodeColor === "red" ? "red" : "orange",
+    };
+  });
+  return normalizeTimeline({
+    title: title ? plainField(title) : "Attack Timeline",
+    nodes,
+  });
+}
+
 export function readModalFrom(root) {
   const slot = root.classList?.contains("slide-media") ? root : root.closest?.(".slide-media") || root;
   const fields = {};
@@ -334,6 +371,15 @@ export function applyMediaChoice(content, target, choice) {
       next.image = "";
       next.alt = "";
       next.modal = null;
+      next.timeline = null;
+      return next;
+    }
+    if (choice.kind === "timeline") {
+      next.mediaKind = "timeline";
+      next.image = "";
+      next.alt = "";
+      next.modal = null;
+      next.timeline = choice.timeline;
       return next;
     }
     if (choice.kind === "modal") {
@@ -341,12 +387,14 @@ export function applyMediaChoice(content, target, choice) {
       next.image = "";
       next.alt = "";
       next.modal = choice.modal;
+      next.timeline = null;
       return next;
     }
     next.mediaKind = "image";
     next.image = choice.src || "";
     next.alt = choice.alt || "";
     next.modal = null;
+    next.timeline = null;
     return next;
   }
 
@@ -355,14 +403,17 @@ export function applyMediaChoice(content, target, choice) {
   while (shots.length <= index) shots.push({ src: "", alt: "" });
   if (!choice) {
     shots[index] = { kind: "", src: "", alt: "" };
+  } else if (choice.kind === "timeline") {
+    shots[index] = { kind: "timeline", src: "", alt: "", timeline: choice.timeline, modal: null };
   } else if (choice.kind === "modal") {
-    shots[index] = { kind: "modal", src: "", alt: "", modal: choice.modal };
+    shots[index] = { kind: "modal", src: "", alt: "", modal: choice.modal, timeline: null };
   } else {
     shots[index] = {
       kind: "image",
       src: choice.src || "",
       alt: choice.alt || "",
       modal: null,
+      timeline: null,
     };
   }
   next.shots = shots;
@@ -423,6 +474,7 @@ function showMainMenu(onChoose) {
     <button type="button" class="slide-media-menu__item" data-choice="upload">Upload an image</button>
     <button type="button" class="slide-media-menu__item" data-choice="library">Choose from my selection</button>
     <button type="button" class="slide-media-menu__item" data-choice="modal">Add a modal</button>
+    <button type="button" class="slide-media-menu__item" data-choice="timeline">Add a timeline</button>
   `;
   menuEl.querySelector('[data-choice="upload"]').onclick = async () => {
     closeSlideMediaMenu();
@@ -436,6 +488,10 @@ function showMainMenu(onChoose) {
   menuEl.querySelector('[data-choice="modal"]').onclick = () => {
     closeSlideMediaMenu();
     onChoose({ kind: "modal", modal: freshHugModal() });
+  };
+  menuEl.querySelector('[data-choice="timeline"]').onclick = () => {
+    closeSlideMediaMenu();
+    onChoose({ kind: "timeline", timeline: freshTimeline() });
   };
 }
 

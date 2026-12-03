@@ -12,7 +12,7 @@
     />
     <link rel="stylesheet" href="css/backgrounds.css?v=21" />
     <link rel="stylesheet" href="css/decor-youtube.css?v=1" />
-    <link rel="stylesheet" href="css/modals.css?v=52" />
+    <link rel="stylesheet" href="css/modals.css?v=53" />
     <script src="js/auth-gate.js?v=6"></script>
   </head>
   <body>
@@ -314,9 +314,9 @@
 
           <div id="modals-options-timeline" hidden>
             <p class="modals-hint">
-              Same solid navy + violet modal as Hugging Screenshot. Most recent
-              event first: red attack initiation on top, then any number of orange
-              employee-compromise events. Download is a transparent PNG cropped to the modal.
+              Same solid navy + violet modal as Hugging Screenshot. Choose red or
+              orange for each node; the line between two nodes blends those colors.
+              Download is a transparent PNG cropped to the modal.
             </p>
 
             <div class="modals-modal-block">
@@ -333,27 +333,10 @@
             </div>
 
             <div class="modals-modal-block">
-              <h3 class="modals-modal-block__title">Most recent · red</h3>
-              <label class="modals-field">
-                <span class="modals-field__label">Window title</span>
-                <input
-                  class="modals-field__input"
-                  id="modals-timeline-attack-title"
-                  type="text"
-                  placeholder="Attack Initiated by Qilin"
-                />
-              </label>
-              <label class="modals-field">
-                <span class="modals-field__label">Date</span>
-                <input class="modals-field__input" id="modals-timeline-attack-date" type="text" />
-              </label>
-            </div>
-
-            <div class="modals-modal-block">
               <div class="modals-timeline-event__head">
-                <h3 class="modals-modal-block__title" style="margin:0">Earlier events · orange</h3>
+                <h3 class="modals-modal-block__title" style="margin:0">Nodes</h3>
                 <button type="button" class="modals-btn modals-btn--ghost" id="modals-timeline-add">
-                  Add event
+                  Add node
                 </button>
               </div>
               <div class="modals-timeline-events" id="modals-timeline-events"></div>
@@ -392,14 +375,15 @@
       import {
         STORAGE_KEY,
         defaultModalState,
-        defaultTimelineEvent,
+        defaultTimelineNode,
+        normalizeTimeline,
         paintModals,
         formatForState,
         measureImageAspect,
         ensureImageAspects,
         normalizeHugWidth,
         LANDSCAPE_DECOR_IDS,
-      } from "./js/modals.js?v=33";
+      } from "./js/modals.js?v=34";
       import { downloadPaintedThumbnail } from "./js/youtube-download.js?v=8";
 
       // Always boot from defaults — do not restore prior editor sessions.
@@ -498,29 +482,38 @@
       }
 
       function ensureTimelineState() {
-        if (!state.timeline || typeof state.timeline !== "object") {
-          state.timeline = defaultModalState().timeline;
-        }
-        if (!Array.isArray(state.timeline.events)) {
-          state.timeline.events = [defaultTimelineEvent()];
-        }
+        state.timeline = normalizeTimeline(state.timeline || defaultModalState().timeline);
       }
 
       function renderTimelineEventFields() {
         ensureTimelineState();
-        const events = state.timeline.events;
+        const nodes = state.timeline.nodes;
         timelineEventsEl.replaceChildren();
-        events.forEach((ev, index) => {
+        nodes.forEach((ev, index) => {
+          const color = ev.color === "red" ? "red" : "orange";
           const block = document.createElement("div");
           block.className = "modals-timeline-event";
           block.dataset.timelineEventIndex = String(index);
           block.innerHTML = `
             <div class="modals-timeline-event__head">
-              <p class="modals-timeline-event__label">Event ${index + 1}</p>
-              <button type="button" class="modals-btn modals-btn--ghost" data-timeline-remove="${index}">
+              <p class="modals-timeline-event__label">Node ${index + 1}</p>
+              <button type="button" class="modals-btn modals-btn--ghost" data-timeline-remove="${index}" ${nodes.length <= 1 ? "disabled" : ""}>
                 Remove
               </button>
             </div>
+            <fieldset class="modals-fieldset">
+              <legend class="modals-fieldset__legend">Node color</legend>
+              <div class="modals-radios" role="radiogroup" aria-label="Node color">
+                <label class="modals-radio">
+                  <input type="radio" name="timeline-node-color-${index}" data-timeline-event-field="color" value="orange" ${color === "orange" ? "checked" : ""} />
+                  Orange
+                </label>
+                <label class="modals-radio">
+                  <input type="radio" name="timeline-node-color-${index}" data-timeline-event-field="color" value="red" ${color === "red" ? "checked" : ""} />
+                  Red
+                </label>
+              </div>
+            </fieldset>
             <label class="modals-field">
               <span class="modals-field__label">Title</span>
               <input class="modals-field__input" data-timeline-event-field="title" type="text" />
@@ -539,6 +532,10 @@
             </label>
           `;
           block.querySelectorAll("[data-timeline-event-field]").forEach((el) => {
+            if (el.type === "radio") {
+              el.checked = el.value === (ev[el.dataset.timelineEventField] || color);
+              return;
+            }
             el.value = ev[el.dataset.timelineEventField] ?? "";
           });
           timelineEventsEl.appendChild(block);
@@ -551,11 +548,18 @@
         timelineEventsEl.querySelectorAll("[data-timeline-event-index]").forEach((block) => {
           const ev = {};
           block.querySelectorAll("[data-timeline-event-field]").forEach((el) => {
+            if (el.type === "radio") {
+              if (el.checked) ev[el.dataset.timelineEventField] = el.value;
+              return;
+            }
             ev[el.dataset.timelineEventField] = el.value;
           });
           next.push(ev);
         });
-        state.timeline.events = next;
+        state.timeline = normalizeTimeline({
+          title: document.getElementById("modals-timeline-title").value,
+          nodes: next.length ? next : state.timeline.nodes,
+        });
       }
 
       function updateVisibility() {
@@ -636,10 +640,6 @@
         ensureTimelineState();
         document.getElementById("modals-timeline-title").value =
           state.timeline.title ?? "Attack Timeline";
-        document.getElementById("modals-timeline-attack-title").value =
-          state.timeline.attackTitle ?? "";
-        document.getElementById("modals-timeline-attack-date").value =
-          state.timeline.attackDate ?? "";
         renderTimelineEventFields();
 
         imageStatus(document.getElementById("modals-img1-status"), state.images[0]?.src);
@@ -664,14 +664,6 @@
         }
 
         if (state.canvasFormat === "timeline") {
-          ensureTimelineState();
-          state.timeline.title =
-            document.getElementById("modals-timeline-title").value.trim() ||
-            "Attack Timeline";
-          state.timeline.attackTitle =
-            document.getElementById("modals-timeline-attack-title").value;
-          state.timeline.attackDate =
-            document.getElementById("modals-timeline-attack-date").value;
           readTimelineEventsFromDom();
           updateVisibility();
           return;
@@ -807,14 +799,6 @@
             }
             // Leaving timeline: persist timeline fields
             if (state.canvasFormat === "timeline" && nextFormat !== "timeline") {
-              ensureTimelineState();
-              state.timeline.title =
-                document.getElementById("modals-timeline-title").value.trim() ||
-                "Attack Timeline";
-              state.timeline.attackTitle =
-                document.getElementById("modals-timeline-attack-title").value;
-              state.timeline.attackDate =
-                document.getElementById("modals-timeline-attack-date").value;
               readTimelineEventsFromDom();
             }
             if (nextFormat === "hug") {
@@ -862,13 +846,14 @@
         "modals-square-title",
         "modals-square-subtitle",
         "modals-timeline-title",
-        "modals-timeline-attack-title",
-        "modals-timeline-attack-date",
       ].forEach((id) => {
         document.getElementById(id).addEventListener("input", persistAndPaint);
       });
 
       timelineEventsEl.addEventListener("input", (e) => {
+        if (e.target.matches("[data-timeline-event-field]")) persistAndPaint();
+      });
+      timelineEventsEl.addEventListener("change", (e) => {
         if (e.target.matches("[data-timeline-event-field]")) persistAndPaint();
       });
       timelineEventsEl.addEventListener("click", (e) => {
@@ -877,7 +862,9 @@
         readTimelineEventsFromDom();
         const index = Number(btn.dataset.timelineRemove);
         if (!Number.isFinite(index)) return;
-        state.timeline.events.splice(index, 1);
+        if (state.timeline.nodes.length <= 1) return;
+        state.timeline.nodes.splice(index, 1);
+        state.timeline = normalizeTimeline(state.timeline);
         renderTimelineEventFields();
         saveStoredState(state);
         paint();
@@ -899,7 +886,9 @@
 
       document.getElementById("modals-timeline-add").addEventListener("click", () => {
         readTimelineEventsFromDom();
-        state.timeline.events.push(defaultTimelineEvent());
+        if (state.timeline.nodes.length >= 8) return;
+        state.timeline.nodes.push(defaultTimelineNode("orange"));
+        state.timeline = normalizeTimeline(state.timeline);
         renderTimelineEventFields();
         saveStoredState(state);
         paint();

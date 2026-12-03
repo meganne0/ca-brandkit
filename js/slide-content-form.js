@@ -12,7 +12,11 @@ import {
   normalizeModalSpace,
   openSlideMediaMenu,
   slideMediaKind,
-} from "./slide-media.js?v=10";
+} from "./slide-media.js?v=11";
+import {
+  defaultTimelineNode,
+  normalizeTimeline,
+} from "./modals.js?v=34";
 
 function esc(value) {
   return String(value ?? "")
@@ -77,23 +81,72 @@ function modalFields(prefix, modal = {}) {
   ].join("");
 }
 
+const TIMELINE_NODE_MAX = 8;
+
+function timelineFields(prefix, timeline = {}, { slot = "image", shotIndex = 0 } = {}) {
+  const data = normalizeTimeline(timeline);
+  const nodes = data.nodes
+    .map((node, i) => {
+      const color = node.color === "red" ? "red" : "orange";
+      return `
+        <div class="deck-form__card">
+          <div class="deck-form__row">
+            <span class="deck-form__label">Node ${i + 1}</span>
+            <button type="button" class="deck-form__btn deck-form__btn--ghost" data-action="remove-timeline-node" data-index="${i}" data-media-slot="${esc(slot)}" data-shot-index="${shotIndex}" ${data.nodes.length <= 1 ? "disabled" : ""} aria-label="Remove node">✕</button>
+          </div>
+          <fieldset class="deck-form__field deck-form__radios">
+            <legend class="deck-form__label">Node color</legend>
+            <label class="deck-form__radio">
+              <input type="radio" name="${esc(prefix)}node-${i}-color" value="orange" ${color === "orange" ? "checked" : ""} />
+              Orange
+            </label>
+            <label class="deck-form__radio">
+              <input type="radio" name="${esc(prefix)}node-${i}-color" value="red" ${color === "red" ? "checked" : ""} />
+              Red
+            </label>
+          </fieldset>
+          ${field(`${prefix}node-${i}-title`, "Title", node.title ?? "")}
+          ${field(`${prefix}node-${i}-date`, "Date", node.date ?? "")}
+          ${field(`${prefix}node-${i}-employee`, "Employee name", node.employeeName ?? "")}
+          ${field(`${prefix}node-${i}-ip`, "IP address", node.ip ?? "")}
+        </div>
+      `;
+    })
+    .join("");
+  return `
+    ${field(`${prefix}title`, "Timeline title", data.title ?? "")}
+    <div class="deck-form__list-head">
+      <h3 class="deck-form__list-title">Timeline nodes</h3>
+      <button type="button" class="deck-form__btn" data-action="add-timeline-node" data-media-slot="${esc(slot)}" data-shot-index="${shotIndex}" ${data.nodes.length >= TIMELINE_NODE_MAX ? "disabled" : ""}>Add node</button>
+    </div>
+    <div class="deck-form__list" data-list="timeline-nodes">
+      ${nodes}
+    </div>
+  `;
+}
+
 function mediaControl(slot, label, record, index = null) {
   const kind = slideMediaKind(
     slot === "image"
-      ? { mediaKind: record.mediaKind, image: record.image, modal: record.modal }
+      ? { mediaKind: record.mediaKind, image: record.image, modal: record.modal, timeline: record.timeline }
       : record,
   );
   const indexAttr = index == null ? "" : ` data-shot-index="${index}"`;
-  const modal =
+  const extras =
     kind === "modal"
       ? modalFields(slot === "image" ? "modal-" : `shot-modal-${index}-`, record.modal || {})
-      : "";
+      : kind === "timeline"
+        ? timelineFields(slot === "image" ? "timeline-" : `shot-timeline-${index}-`, record.timeline || {}, {
+            slot,
+            shotIndex: index ?? 0,
+          })
+        : "";
   return `
     <div class="deck-media-field" data-media-field="${esc(slot)}"${indexAttr}>
       <span class="deck-form__label">${esc(label)}</span>
-      <button type="button" class="deck-form__input deck-media-field__trigger">${esc(mediaTriggerLabel(slot === "image" ? { mediaKind: record.mediaKind, image: record.image, modal: record.modal } : record))}</button>
+      <button type="button" class="deck-form__input deck-media-field__trigger">${esc(mediaTriggerLabel(slot === "image" ? { mediaKind: record.mediaKind, image: record.image, modal: record.modal, timeline: record.timeline } : record))}</button>
     </div>
-    ${modal}
+    ${extras}
   `;
 }
 
@@ -668,6 +721,43 @@ function buildFormHtml(layout, content) {
   return bits.join("");
 }
 
+function readTimelineFromForm(form, prefix, base) {
+  const nodes = [];
+  let i = 0;
+  while (form.elements.namedItem(`${prefix}node-${i}-title`)) {
+    nodes.push({
+      title: val(form, `${prefix}node-${i}-title`),
+      date: val(form, `${prefix}node-${i}-date`),
+      employeeName: val(form, `${prefix}node-${i}-employee`),
+      ip: val(form, `${prefix}node-${i}-ip`),
+      color: val(form, `${prefix}node-${i}-color`) === "red" ? "red" : "orange",
+    });
+    i += 1;
+  }
+  return normalizeTimeline({
+    title: val(form, `${prefix}title`),
+    nodes: nodes.length ? nodes : normalizeTimeline(base || {}).nodes,
+  });
+}
+
+function patchTimeline(content, slot, shotIndex, mutate) {
+  if (slot === "image") {
+    content.mediaKind = "timeline";
+    content.timeline = mutate(normalizeTimeline(content.timeline || {}));
+    return content;
+  }
+  const shots = Array.isArray(content.shots) ? content.shots.map((shot) => ({ ...shot })) : [];
+  const index = Number(shotIndex) || 0;
+  while (shots.length <= index) shots.push({ src: "", alt: "" });
+  shots[index] = {
+    ...shots[index],
+    kind: "timeline",
+    timeline: mutate(normalizeTimeline(shots[index].timeline || {})),
+  };
+  content.shots = shots;
+  return content;
+}
+
 function val(form, name) {
   const el = form.elements.namedItem(name);
   if (!el) return "";
@@ -756,6 +846,20 @@ function readContentFromForm(form, layout, base = {}) {
   if (form.elements.namedItem("shotCount")) {
     const raw = Number(val(form, "shotCount"));
     next.shotCount = Number.isInteger(raw) && raw >= 1 && raw <= 4 ? raw : 2;
+  }
+  if (form.elements.namedItem("timeline-title")) {
+    next.timeline = readTimelineFromForm(form, "timeline-", next.timeline);
+  }
+  for (let i = 0; i < 4; i += 1) {
+    if (!form.elements.namedItem(`shot-timeline-${i}-title`)) continue;
+    const shots = Array.isArray(next.shots) ? next.shots.map((shot) => ({ ...shot })) : [];
+    while (shots.length <= i) shots.push({ src: "", alt: "" });
+    shots[i] = {
+      ...shots[i],
+      kind: "timeline",
+      timeline: readTimelineFromForm(form, `shot-timeline-${i}-`, shots[i].timeline),
+    };
+    next.shots = shots;
   }
   if (form.elements.namedItem("modal-title")) {
     next.modal = {
@@ -1160,7 +1264,7 @@ export function mountSlideContentForm(container, { layout, content, onChange }) 
     form.addEventListener("input", emit);
     form.addEventListener("change", (event) => {
       emit();
-      if (event.target?.name === "shotCount") render();
+      if (event.target?.name === "shotCount" || /node-\d+-color$/.test(event.target?.name || "")) render();
     });
 
     form.addEventListener("click", (event) => {
@@ -1208,6 +1312,18 @@ export function mountSlideContentForm(container, { layout, content, onChange }) 
       else if (action === "move-metric-up") current.metrics = moveAt(current.metrics, index, -1);
       else if (action === "move-metric-down") current.metrics = moveAt(current.metrics, index, 1);
       else if (action === "remove-toc") current.items = removeAt(current.items, index);
+      else if (action === "add-timeline-node" || action === "remove-timeline-node") {
+        const mediaSlot = btn.dataset.mediaSlot === "shot" ? "shot" : "image";
+        const shotIndex = Number(btn.dataset.shotIndex || 0);
+        current = patchTimeline(current, mediaSlot, shotIndex, (timeline) => {
+          if (action === "add-timeline-node") {
+            if (timeline.nodes.length >= TIMELINE_NODE_MAX) return timeline;
+            return { ...timeline, nodes: [...timeline.nodes, defaultTimelineNode("orange")] };
+          }
+          const nodes = timeline.nodes.filter((_, i) => i !== index);
+          return { ...timeline, nodes: nodes.length ? nodes : timeline.nodes };
+        });
+      }
       else current = mutateList(layout, current, action);
 
       onChange?.(structuredClone(current));

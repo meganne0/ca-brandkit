@@ -721,6 +721,118 @@ body.is-presenting:-webkit-full-screen .present-deck:hover .present-deck__chrome
   font-size: 13px;
 }
 
+.slide-media--timeline {
+  --timeline-red: #ff2828;
+  --timeline-orange: #f25835;
+}
+
+.slide-media--timeline .ca-modal--timeline {
+  max-width: 560px;
+  width: min(560px, 100%);
+}
+
+.slide-media--timeline .ca-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  padding-right: 12px;
+  box-sizing: border-box;
+}
+
+.slide-media--timeline .ca-timeline__title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.slide-media--timeline .ca-timeline__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.slide-media--timeline .ca-timeline__item {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: 18px;
+  align-items: stretch;
+  --timeline-node: var(--timeline-orange);
+  --timeline-next: var(--timeline-orange);
+}
+
+.slide-media--timeline .ca-timeline__rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100%;
+}
+
+.slide-media--timeline .ca-timeline__dot {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: var(--timeline-node);
+  box-shadow:
+    0 0 0 4px rgba(5, 0, 24, 0.55),
+    0 0 12px color-mix(in srgb, var(--timeline-node) 38%, transparent);
+}
+
+.slide-media--timeline .ca-timeline__stem {
+  flex: 1 1 auto;
+  width: 2px;
+  min-height: 36px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, var(--timeline-node) 0%, var(--timeline-next) 100%);
+}
+
+.slide-media--timeline .ca-timeline__item:last-child .ca-timeline__stem {
+  display: none;
+}
+
+.slide-media--timeline .ca-timeline__body {
+  padding: 0 0 28px;
+  min-width: 0;
+}
+
+.slide-media--timeline .ca-timeline__item:last-child .ca-timeline__body {
+  padding-bottom: 0;
+}
+
+.slide-media--timeline .ca-timeline__event-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.slide-media--timeline .ca-timeline__date {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: rgba(220, 210, 255, 0.72);
+}
+
+.slide-media--timeline .ca-timeline__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+}
+
 .slide-media--modal .ca-modal {
   position: relative;
   display: flex;

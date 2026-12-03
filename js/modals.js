@@ -84,12 +84,104 @@ export function withBreaks(text) {
     .join("");
 }
 
-export function defaultTimelineEvent() {
+export const TIMELINE_NODE_HEX = {
+  red: "#ff2828",
+  orange: "#f25835",
+};
+
+export function timelineNodeColor(value) {
+  return value === "red" ? "red" : "orange";
+}
+
+export function defaultTimelineNode(color = "orange") {
+  const nodeColor = timelineNodeColor(color);
+  if (nodeColor === "red") {
+    return {
+      title: "Attack Initiated by Qilin",
+      date: "12 Aug 2025",
+      employeeName: "",
+      ip: "",
+      color: "red",
+    };
+  }
   return {
     title: "Employee Compromised",
     date: "19 Aug 2025",
     employeeName: "Jane Smith",
     ip: "203.0.113.42",
+    color: "orange",
+  };
+}
+
+export function defaultTimelineEvent() {
+  return defaultTimelineNode("orange");
+}
+
+function normalizeTimelineNode(raw, fallbackColor) {
+  const source = raw && typeof raw === "object" ? raw : {};
+  return {
+    title:
+      typeof source.title === "string" && source.title.trim()
+        ? source.title
+        : fallbackColor === "red"
+          ? "Attack Initiated by Qilin"
+          : "Employee Compromised",
+    date: typeof source.date === "string" ? source.date : "",
+    employeeName: typeof source.employeeName === "string" ? source.employeeName : "",
+    ip: typeof source.ip === "string" ? source.ip : "",
+    color: timelineNodeColor(source.color || fallbackColor),
+  };
+}
+
+export function normalizeTimeline(raw = {}, base = {}) {
+  const title =
+    typeof raw.title === "string" && raw.title.trim()
+      ? raw.title
+      : typeof base.title === "string" && base.title.trim()
+        ? base.title
+        : "Attack Timeline";
+  let nodes;
+  if (Array.isArray(raw.nodes) && raw.nodes.length) {
+    nodes = raw.nodes
+      .filter((node) => node && typeof node === "object")
+      .map((node, i) => normalizeTimelineNode(node, i === 0 ? "red" : "orange"));
+  } else {
+    const attack = normalizeTimelineNode(
+      {
+        title:
+          typeof raw.attackTitle === "string" && raw.attackTitle.trim()
+            ? raw.attackTitle
+            : base.attackTitle,
+        date:
+          typeof raw.attackDate === "string"
+            ? raw.attackDate
+            : typeof base.attackDate === "string"
+              ? base.attackDate
+              : "",
+        color: "red",
+      },
+      "red",
+    );
+    const restSource = Array.isArray(raw.events)
+      ? raw.events
+      : Array.isArray(base.events)
+        ? base.events
+        : Array.isArray(base.nodes)
+          ? base.nodes.slice(1)
+          : [];
+    const rest = restSource
+      .filter((node) => node && typeof node === "object")
+      .map((node) => normalizeTimelineNode(node, "orange"));
+    nodes = [attack, ...rest];
+  }
+  if (!nodes.length) nodes = [defaultTimelineNode("red"), defaultTimelineNode("orange")];
+  const first = nodes[0];
+  return {
+    title,
+    nodes,
+    attackTitle: first.title,
+    attackDate: first.date,
+    events: nodes.slice(1),
   };
 }
 
@@ -129,6 +221,7 @@ export function defaultModalState() {
       title: "Attack Timeline",
       attackTitle: "Attack Initiated by Qilin",
       attackDate: "12 Aug 2025",
+      nodes: [defaultTimelineNode("red"), defaultTimelineNode("orange")],
       events: [defaultTimelineEvent()],
     },
     modals: [
@@ -235,36 +328,6 @@ export function normalizeState(raw) {
   return next;
 }
 
-function normalizeTimeline(raw, base) {
-  const events = Array.isArray(raw.events)
-    ? raw.events
-        .filter((ev) => ev && typeof ev === "object")
-        .map((ev) => ({
-          title:
-            typeof ev.title === "string" && ev.title.trim()
-              ? ev.title
-              : "Employee Compromised",
-          date: typeof ev.date === "string" ? ev.date : "",
-          employeeName:
-            typeof ev.employeeName === "string" ? ev.employeeName : "",
-          ip: typeof ev.ip === "string" ? ev.ip : "",
-        }))
-    : base.events.map((ev) => ({ ...ev }));
-
-  return {
-    title:
-      typeof raw.title === "string" && raw.title.trim()
-        ? raw.title
-        : "Attack Timeline",
-    attackTitle:
-      typeof raw.attackTitle === "string" && raw.attackTitle.trim()
-        ? raw.attackTitle
-        : base.attackTitle,
-    attackDate:
-      typeof raw.attackDate === "string" ? raw.attackDate : base.attackDate,
-    events: events.length ? events : base.events.map((ev) => ({ ...ev })),
-  };
-}
 
 /** Persist editor settings (skip bulky data: URLs for images). */
 export function serializeStateForStorage(state) {
@@ -507,66 +570,57 @@ function paintHugModal(canvas, state) {
   if (hug) applyHugExportPadding(hug);
 }
 
-function timelineEventMarkup(ev) {
-  const title = formatModalDates(ev.title?.trim() || "Employee Compromised");
-  const dateRaw = ev.date?.trim();
-  const date = dateRaw ? formatModalDates(dateRaw) : "";
-  const name = ev.employeeName?.trim();
-  const ip = ev.ip?.trim();
-  const metaBits = [
-    name ? `<span class="ca-timeline__meta-item">${withBreaks(name)}</span>` : "",
-    ip ? `<span class="ca-timeline__meta-item">${withBreaks(ip)}</span>` : "",
-  ]
-    .filter(Boolean)
+export function timelineMarkup(timeline = {}, { editable = false } = {}) {
+  const data = normalizeTimeline(timeline);
+  const paint = (text) => withBreaks(editable ? String(text ?? "") : formatModalDates(text));
+  const field = (tag, name, className, text, always = false) => {
+    const raw = String(text ?? "");
+    if (!raw.trim() && !always) return "";
+    const inner = paint(raw);
+    if (editable) {
+      return `<${tag} class="${className}" data-timeline-field="${name}">${inner}</${tag}>`;
+    }
+    return `<${tag} class="${className}">${inner}</${tag}>`;
+  };
+  const title = field("h2", "title", "ca-timeline__title", data.title || "Attack Timeline", true);
+  const items = data.nodes
+    .map((node, i) => {
+      const color = timelineNodeColor(node.color);
+      const next = data.nodes[i + 1];
+      const nextColor = next ? timelineNodeColor(next.color) : color;
+      const titleVal = node.title?.trim() || "Event";
+      const dateVal = node.date?.trim() || "";
+      const nameVal = node.employeeName?.trim() || "";
+      const ipVal = node.ip?.trim() || "";
+      const metaBits = [
+        nameVal || editable ? field("span", "employeeName", "ca-timeline__meta-item", nameVal, editable) : "",
+        ipVal || editable ? field("span", "ip", "ca-timeline__meta-item", ipVal, editable) : "",
+      ]
+        .filter(Boolean)
+        .join("");
+      return `
+        <li class="ca-timeline__item ca-timeline__item--${color}" data-timeline-node data-node-color="${color}" style="--timeline-node:${TIMELINE_NODE_HEX[color]};--timeline-next:${TIMELINE_NODE_HEX[nextColor]}">
+          <div class="ca-timeline__rail" aria-hidden="true">
+            <span class="ca-timeline__dot"></span>
+            <span class="ca-timeline__stem"></span>
+          </div>
+          <div class="ca-timeline__body">
+            ${field("p", "nodeTitle", "ca-timeline__event-title", titleVal, true)}
+            ${field("p", "date", "ca-timeline__date", dateVal, editable)}
+            ${metaBits ? `<p class="ca-timeline__meta">${metaBits}</p>` : ""}
+          </div>
+        </li>
+      `;
+    })
     .join("");
-
-  return `
-    <li class="ca-timeline__item ca-timeline__item--event">
-      <div class="ca-timeline__rail" aria-hidden="true">
-        <span class="ca-timeline__dot"></span>
-        <span class="ca-timeline__stem"></span>
-      </div>
-      <div class="ca-timeline__body">
-        <p class="ca-timeline__event-title">${withBreaks(title)}</p>
-        ${date ? `<p class="ca-timeline__date">${withBreaks(date)}</p>` : ""}
-        ${metaBits ? `<p class="ca-timeline__meta">${metaBits}</p>` : ""}
-      </div>
-    </li>
-  `;
-}
-
-function timelineMarkup(timeline = {}) {
-  const title = formatModalDates(timeline.title?.trim() || "Attack Timeline");
-  const attackTitle = formatModalDates(
-    timeline.attackTitle?.trim() || "Attack Initiated by Qilin",
-  );
-  const attackDateRaw = timeline.attackDate?.trim();
-  const attackDate = attackDateRaw ? formatModalDates(attackDateRaw) : "";
-  const events = Array.isArray(timeline.events) ? timeline.events : [];
 
   return `
     <div class="ca-modals-hug ca-modals-hug--timeline">
       <article class="ca-modal ca-modal--hug ca-modal--violet ca-modal--timeline">
         <span class="ca-modal__close" aria-hidden="true">×</span>
         <div class="ca-timeline">
-          <h2 class="ca-timeline__title">${withBreaks(title)}</h2>
-          <ol class="ca-timeline__list">
-            <li class="ca-timeline__item ca-timeline__item--attack">
-              <div class="ca-timeline__rail" aria-hidden="true">
-                <span class="ca-timeline__dot"></span>
-                <span class="ca-timeline__stem"></span>
-              </div>
-              <div class="ca-timeline__body">
-                <p class="ca-timeline__event-title">${withBreaks(attackTitle)}</p>
-                ${
-                  attackDate
-                    ? `<p class="ca-timeline__date">${withBreaks(attackDate)}</p>`
-                    : ""
-                }
-              </div>
-            </li>
-            ${events.map((ev) => timelineEventMarkup(ev)).join("")}
-          </ol>
+          ${title}
+          <ol class="ca-timeline__list">${items}</ol>
         </div>
       </article>
     </div>

@@ -7,7 +7,8 @@ import {
   applyMediaChoice,
   openSlideMediaMenu,
   readModalFrom,
-} from "./slide-media.js?v=10";
+  readTimelineFrom,
+} from "./slide-media.js?v=11";
 
 function parseContent(slide) {
   try {
@@ -130,8 +131,11 @@ export function harvestSlideContent(slide) {
       shots = slots.map((slot, i) => {
         const prev = base.shots?.[i] ?? {};
         const kind = slot.dataset.mediaKind || "";
+        if (kind === "timeline") {
+          return { ...prev, kind: "timeline", src: "", alt: "", timeline: readTimelineFrom(slot), modal: null };
+        }
         if (kind === "modal") {
-          return { ...prev, kind: "modal", src: "", alt: "", modal: readModalFrom(slot) };
+          return { ...prev, kind: "modal", src: "", alt: "", modal: readModalFrom(slot), timeline: null };
         }
         if (kind === "image") {
           const img = slot.querySelector("img");
@@ -253,23 +257,33 @@ export function harvestSlideContent(slide) {
     let alt = base.alt ?? "";
     let mediaKind = base.mediaKind || (image ? "image" : "");
     let modal = base.modal ?? null;
+    let timeline = base.timeline ?? null;
     if (slot) {
-      if (kind === "modal") {
+      if (kind === "timeline") {
+        image = "";
+        alt = "";
+        mediaKind = "timeline";
+        modal = null;
+        timeline = readTimelineFrom(slot);
+      } else if (kind === "modal") {
         image = "";
         alt = "";
         mediaKind = "modal";
         modal = readModalFrom(slot);
+        timeline = null;
       } else if (kind === "image") {
         const img = slot.querySelector("img");
         image = img?.getAttribute("src") ?? "";
         alt = img?.getAttribute("alt") ?? "";
         mediaKind = "image";
         modal = null;
+        timeline = null;
       } else {
         image = "";
         alt = "";
         mediaKind = "";
         modal = null;
+        timeline = null;
       }
     }
     return {
@@ -287,6 +301,7 @@ export function harvestSlideContent(slide) {
       alt,
       mediaKind,
       modal,
+      timeline,
       imageSide: root.classList.contains("layout-image-title--center")
         ? root.classList.contains("layout-image-title--image-left")
           ? "left"
@@ -389,15 +404,22 @@ export function enableInlineEditing(slide, { onCommit }) {
   };
 
   const textTargets = content.querySelectorAll(
-    "h1, h2, h3, h4, p, li, .type-metric, .type-numeral, .type-label, .type-caption, .type-body, .type-h1, .type-h3, .type-h4, .type-h5, .layout-image-title__chip, [data-modal-field]",
+    "h1, h2, h3, h4, p, li, .type-metric, .type-numeral, .type-label, .type-caption, .type-body, .type-h1, .type-h3, .type-h4, .type-h5, .layout-image-title__chip, [data-modal-field], [data-timeline-field]",
   );
 
   const orbitPanelMode = Boolean(content.querySelector(".flow-orbit--orbit-panel"));
 
   textTargets.forEach((el) => {
     if (el.closest(".ca-footer")) return;
+    if (el.matches(".ca-timeline__item, .ca-timeline__list, .ca-timeline__meta")) return;
     if (el.classList.contains("metric-card__source")) return;
-    if (el.closest(".ca-modal") && !el.hasAttribute("data-modal-field")) return;
+    if (
+      el.closest(".ca-modal") &&
+      !el.hasAttribute("data-modal-field") &&
+      !el.hasAttribute("data-timeline-field")
+    ) {
+      return;
+    }
     if (el.querySelector(".layout-image-title__chip")) return; // edit chip, not wrapper
     // Notes slides: only the text panel is editable — not diagram phase titles/nodes
     if (orbitPanelMode) {
@@ -445,12 +467,12 @@ export function enableInlineEditing(slide, { onCommit }) {
       commitMedia(media, null);
       return;
     }
-    if (event.target.closest("[data-modal-field]")) return;
+    if (event.target.closest("[data-modal-field], [data-timeline-field]")) return;
     const kind = media.dataset.mediaKind || "";
     const opensMenu =
       kind === "" ||
       (kind === "image" && event.target.closest("img")) ||
-      (kind === "modal" && event.target.closest(".ca-modal"));
+      ((kind === "modal" || kind === "timeline") && event.target.closest(".ca-modal"));
     if (!opensMenu) return;
     event.preventDefault();
     event.stopPropagation();
@@ -469,7 +491,7 @@ export function enableInlineEditing(slide, { onCommit }) {
     } catch {
       next = {};
     }
-    if (media.dataset.mediaKind === "modal" && choice) {
+    if ((media.dataset.mediaKind === "modal" || media.dataset.mediaKind === "timeline") && choice) {
       next = harvestSlideContent(slide);
     }
     applyMediaChoice(

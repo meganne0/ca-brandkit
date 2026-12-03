@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-03T17:26:59.467Z",
-  "publishId": "dec-7-1796318819452",
+  "savedAt": "2026-12-03T17:41:37.430Z",
+  "publishId": "dec-7-1796319697417",
   "slides": [
     {
       "title": "Cover",
@@ -681,7 +681,7 @@
         "number": "03",
         "sectionTitle": "Detection",
         "question": "Mandurah State Emergency Services",
-        "subtitle": "A non-profit, volunteer-run emergency services unit in Australia, funded by government and community donations",
+        "subtitle": "Emergency services unit in Australia",
         "textSize": "md"
       }
     },
@@ -841,7 +841,7 @@
         "number": "",
         "sectionTitle": "",
         "question": "Kyndryl Breach",
-        "subtitle": "Company created from IBM's infrastructure service business. It designs, builds, and runs mission-critical enterprise technology with $15B revenue",
+        "subtitle": "IBM's infrastructure service business with $15B revenue",
         "textSize": "md"
       }
     },

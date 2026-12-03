@@ -7,7 +7,7 @@ import {
   setWindowParts,
   slideMediaKind,
   windowBodyRecord,
-} from "./slide-media.js?v=10";
+} from "./slide-media.js?v=11";
 
 const LOGO_COVER_SRC = "/visual%20assets/logo/logo-vertical-white-orange.svg";
 
@@ -366,7 +366,7 @@ function renderSplit(content, { defaultSide = "right", expandWhenEmpty = false, 
     count === 1 &&
     splitCopyIsEmpty(content) &&
     filled.length === 1 &&
-    slideMediaKind(filled[0]) === "modal";
+    (slideMediaKind(filled[0]) === "modal" || slideMediaKind(filled[0]) === "timeline");
   const hideCopy = count >= 3;
   const textless = hideCopy || soloModal || (expandWhenEmpty && splitCopyIsEmpty(content));
   el.className = [

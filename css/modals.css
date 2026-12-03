@@ -1473,6 +1473,8 @@ button.ca-modals-images__img--empty:hover {
   grid-template-columns: 22px minmax(0, 1fr);
   column-gap: 18px;
   align-items: stretch;
+  --timeline-node: var(--timeline-orange);
+  --timeline-next: var(--timeline-orange);
 }
 
 .ca-timeline__rail {
@@ -1491,21 +1493,32 @@ button.ca-modals-images__img--empty:hover {
   height: 12px;
   margin-top: 7px;
   border-radius: 50%;
+  background: var(--timeline-node, var(--timeline-orange));
   box-shadow: 0 0 0 4px rgba(5, 0, 24, 0.55);
 }
 
-.ca-timeline__item--attack .ca-timeline__dot {
-  background: var(--timeline-red);
-  box-shadow:
-    0 0 0 4px rgba(5, 0, 24, 0.55),
-    0 0 12px rgba(255, 40, 40, 0.4);
+.ca-timeline__item--red {
+  --timeline-node: var(--timeline-red);
 }
 
-.ca-timeline__item--event .ca-timeline__dot {
-  background: var(--timeline-orange);
+.ca-timeline__item--orange {
+  --timeline-node: var(--timeline-orange);
+}
+
+.ca-timeline__item--attack .ca-timeline__dot,
+.ca-timeline__item--red .ca-timeline__dot {
+  background: var(--timeline-node, var(--timeline-red));
   box-shadow:
     0 0 0 4px rgba(5, 0, 24, 0.55),
-    0 0 10px rgba(242, 88, 53, 0.32);
+    0 0 12px color-mix(in srgb, var(--timeline-node, var(--timeline-red)) 40%, transparent);
+}
+
+.ca-timeline__item--event .ca-timeline__dot,
+.ca-timeline__item--orange .ca-timeline__dot {
+  background: var(--timeline-node, var(--timeline-orange));
+  box-shadow:
+    0 0 0 4px rgba(5, 0, 24, 0.55),
+    0 0 10px color-mix(in srgb, var(--timeline-node, var(--timeline-orange)) 32%, transparent);
 }
 
 .ca-timeline__stem {
@@ -1514,21 +1527,10 @@ button.ca-modals-images__img--empty:hover {
   min-height: 36px;
   margin-top: 4px;
   border-radius: 999px;
-}
-
-.ca-timeline__item--attack .ca-timeline__stem {
   background: linear-gradient(
     to bottom,
-    var(--timeline-red) 0%,
-    var(--timeline-orange) 100%
-  );
-}
-
-.ca-timeline__item--event .ca-timeline__stem {
-  background: linear-gradient(
-    to bottom,
-    var(--timeline-orange) 0%,
-    var(--timeline-orange) 100%
+    var(--timeline-node, var(--timeline-orange)) 0%,
+    var(--timeline-next, var(--timeline-orange)) 100%
   );
 }
 
