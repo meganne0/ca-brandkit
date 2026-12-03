@@ -9,7 +9,7 @@ import {
   renderLayout,
   refreshImageTitleLayouts,
   refreshFlowFunnels,
-} from "../layouts.js?v=169";
+} from "../layouts.js?v=173";
 import { LAYOUT_SAMPLES } from "../layout-samples.js?v=16";
 import { initImageLightbox } from "./lightbox.js?v=28";
 

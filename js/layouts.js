@@ -376,7 +376,6 @@ function renderSplit(content, { defaultSide = "right", expandWhenEmpty = false, 
     count === 1 ? "layout-split--single" : "",
     count === 3 ? "layout-split--three" : "",
     count === 4 ? "layout-split--four" : "",
-    count === 3 ? "layout-split--grid" : "",
     textless ? "layout-split--textless" : "",
     soloModal ? "layout-split--solo-modal" : "",
   ]
@@ -411,22 +410,83 @@ function renderSplit(content, { defaultSide = "right", expandWhenEmpty = false, 
     ${mediaLeft ? `${media}${copy}` : `${copy}${media}`}
   `;
   if (textless && count === 4) queueMicrotask(() => fitTextlessFour(el));
-  if (textless && count === 2) queueMicrotask(() => fitTextlessPair(el));
+  if (textless && count === 3) queueMicrotask(() => fitTextlessThree(el));
+  if (count === 2 && (textless || mixedModalShots(records))) {
+    queueMicrotask(() => fitTextlessPair(el));
+  }
   if (textless && count === 1) queueMicrotask(() => fitTextlessSingle(el));
   return el;
 }
 
-function placeTextlessShot(img, x, y, w, h) {
-  img.style.position = "absolute";
-  img.style.width = `${w}px`;
-  img.style.height = `${h}px`;
-  img.style.maxWidth = "none";
-  img.style.maxHeight = "none";
-  img.style.top = `${y}px`;
-  img.style.left = `${x}px`;
-  img.style.right = "auto";
-  img.style.bottom = "auto";
-  img.style.transform = "none";
+function mixedModalShots(records) {
+  return (records || []).some((record) => {
+    const kind = slideMediaKind(record);
+    return kind === "modal" || kind === "timeline";
+  });
+}
+
+function shotNaturalSize(frame) {
+  const img = frame.querySelector("img");
+  if (img) {
+    if (!img.naturalWidth || !img.naturalHeight) {
+      return { w: 0, h: 0, pending: true, kind: "image" };
+    }
+    return {
+      w: img.naturalWidth,
+      h: img.naturalHeight,
+      pending: false,
+      kind: "image",
+    };
+  }
+  const inner = frame.querySelector(".ca-modal, .ca-timeline");
+  if (inner) {
+    const w = Math.max(inner.offsetWidth, 1);
+    const h = Math.max(inner.offsetHeight, 1);
+    return { w, h, pending: false, kind: "modal" };
+  }
+  return {
+    w: Math.max(frame.offsetWidth, 1),
+    h: Math.max(frame.offsetHeight, 1),
+    pending: false,
+    kind: "modal",
+  };
+}
+
+function waitShotImages(frames, retry) {
+  const pending = frames
+    .map((frame) => frame.querySelector("img"))
+    .filter((img) => img && !img.naturalWidth);
+  if (!pending.length) return false;
+  pending.forEach((img) => img.addEventListener("load", retry, { once: true }));
+  return true;
+}
+
+function placeTextlessShot(el, x, y, w, h, scale = 1) {
+  el.style.position = "absolute";
+  el.style.top = `${y}px`;
+  el.style.left = `${x}px`;
+  el.style.right = "auto";
+  el.style.bottom = "auto";
+  el.style.maxWidth = "none";
+  el.style.maxHeight = "none";
+  if (scale && scale !== 1) {
+    el.style.width = `${w / scale}px`;
+    el.style.height = `${h / scale}px`;
+    el.style.transform = `scale(${scale})`;
+    el.style.transformOrigin = "top left";
+  } else {
+    el.style.width = `${w}px`;
+    el.style.height = `${h}px`;
+    el.style.transform = "none";
+  }
+}
+
+function placeSizedShot(sized, x, y) {
+  if (sized.kind === "modal") {
+    placeTextlessShot(sized.frame, x, y, sized.w, sized.h, sized.scale);
+    return;
+  }
+  placeTextlessShot(sized.frame, x, y, sized.w, sized.h);
 }
 
 /** One screenshot on an empty LY-07 slide: fill the area above the footer. */
@@ -457,24 +517,25 @@ function fitTextlessSingle(root) {
   );
 }
 
-/** Two screenshots on an empty LY-07 slide: large, pinned to opposite corners. */
+/** Two shots (image, modal, or mix): large, pinned to opposite corners, slight overlap. */
 function fitTextlessPair(root) {
-  if (!root?.classList?.contains("layout-split--textless")) return;
   if (root.classList.contains("layout-split--single")) return;
+  if (root.classList.contains("layout-split--three")) return;
+  if (root.classList.contains("layout-split--four")) return;
   const stack = root.querySelector(".media-stack");
   const frames = stack ? [...stack.querySelectorAll(".slide-media")].slice(0, 2) : [];
-  const imgs = frames.map((frame) => frame.querySelector("img")).filter(Boolean);
-  if (frames.length < 2 || imgs.length < 2) return;
+  if (frames.length < 2) return;
   const slide = root.closest(".slide");
   if (!slide || !stack.clientWidth || !stack.clientHeight) return;
+  if (waitShotImages(frames, () => fitTextlessPair(root))) return;
 
-  const pending = imgs.filter((img) => !img.naturalWidth);
-  if (pending.length) {
-    pending.forEach((img) => {
-      img.addEventListener("load", () => fitTextlessPair(root), { once: true });
-    });
-    return;
-  }
+  frames.forEach((frame) => {
+    frame.style.maxWidth = "none";
+    frame.style.maxHeight = "none";
+    frame.style.width = "auto";
+    frame.style.height = "auto";
+    frame.style.transform = "none";
+  });
 
   const slideW = slide.clientWidth;
   const slideH = slide.clientHeight;
@@ -482,11 +543,7 @@ function fitTextlessPair(root) {
   const stackH = stack.clientHeight;
   const maxW = slideW * 0.62;
   const maxH = slideH * 0.58;
-  const sized = frames.slice(0, 2).map((frame) => {
-    const img = frame.querySelector("img");
-    const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
-    return { img: frame, w: img.naturalWidth * scale, h: img.naturalHeight * scale };
-  });
+  const sized = frames.slice(0, 2).map((frame) => sizeShotToBox(frame, maxW, maxH));
   const [a, b] = sized;
   let ax = 0;
   let ay = 0;
@@ -521,8 +578,59 @@ function fitTextlessPair(root) {
   ay = Math.max(0, Math.min(ay, stackH - a.h));
   bx = Math.max(0, Math.min(bx, stackW - b.w));
   by = Math.max(0, Math.min(by, stackH - b.h));
-  placeTextlessShot(a.img, ax, ay, a.w, a.h);
-  placeTextlessShot(b.img, bx, by, b.w, b.h);
+  a.frame.style.zIndex = "1";
+  b.frame.style.zIndex = "2";
+  placeSizedShot(a, ax, ay);
+  placeSizedShot(b, bx, by);
+}
+
+function sizeShotToBox(frame, maxW, maxH) {
+  const nat = shotNaturalSize(frame);
+  if (nat.pending || !nat.w || !nat.h) {
+    return { frame, w: maxW, h: maxH, scale: 1, kind: nat.kind || "image" };
+  }
+  const rawScale = Math.min(maxW / nat.w, maxH / nat.h);
+  const scale = nat.kind === "modal" ? Math.min(rawScale, 1) : rawScale;
+  return {
+    frame,
+    w: nat.w * scale,
+    h: nat.h * scale,
+    scale,
+    kind: nat.kind,
+    natW: nat.w,
+    natH: nat.h,
+  };
+}
+
+/** Three screenshots: two on top, one hugged in the bottom row. */
+function fitTextlessThree(root) {
+  if (!root?.classList?.contains("layout-split--textless")) return;
+  if (!root.classList.contains("layout-split--three")) return;
+  const stack = root.querySelector(".media-stack");
+  const frames = stack ? [...stack.querySelectorAll(".slide-media")].slice(0, 3) : [];
+  if (frames.length < 3) return;
+  if (!stack.clientWidth || !stack.clientHeight) return;
+  if (waitShotImages(frames, () => fitTextlessThree(root))) return;
+
+  const stackW = stack.clientWidth;
+  const stackH = stack.clientHeight;
+  const padX = Math.max(12, stackW * 0.01);
+  const padY = Math.max(10, stackH * 0.012);
+  const gutterX = Math.max(32, stackW * 0.028);
+  const gutterY = Math.max(24, stackH * 0.022);
+  const topMaxW = (stackW - padX * 2 - gutterX) / 2;
+  const topMaxH = (stackH - padY * 2 - gutterY) / 2;
+  const bottomMaxW = topMaxW;
+  const bottomMaxH = topMaxH;
+  const [tl, tr, bottom] = [
+    sizeShotToBox(frames[0], topMaxW, topMaxH),
+    sizeShotToBox(frames[1], topMaxW, topMaxH),
+    sizeShotToBox(frames[2], bottomMaxW, bottomMaxH),
+  ];
+
+  placeSizedShot(tl, padX, padY);
+  placeSizedShot(tr, stackW - padX - tr.w, padY);
+  placeSizedShot(bottom, (stackW - bottom.w) / 2, stackH - padY - bottom.h);
 }
 
 /** Four screenshots: large, pinned to corners, with a visible edge and column gap. */
@@ -531,17 +639,9 @@ function fitTextlessFour(root) {
   if (!root.classList.contains("layout-split--four")) return;
   const stack = root.querySelector(".media-stack");
   const frames = stack ? [...stack.querySelectorAll(".slide-media")].slice(0, 4) : [];
-  const imgs = frames.map((frame) => frame.querySelector("img")).filter(Boolean);
-  if (frames.length < 4 || imgs.length < 4) return;
+  if (frames.length < 4) return;
   if (!stack.clientWidth || !stack.clientHeight) return;
-
-  const pending = imgs.filter((img) => !img.naturalWidth);
-  if (pending.length) {
-    pending.forEach((img) => {
-      img.addEventListener("load", () => fitTextlessFour(root), { once: true });
-    });
-    return;
-  }
+  if (waitShotImages(frames, () => fitTextlessFour(root))) return;
 
   const stackW = stack.clientWidth;
   const stackH = stack.clientHeight;
@@ -551,17 +651,13 @@ function fitTextlessFour(root) {
   const gutterY = Math.max(24, stackH * 0.022);
   const maxW = (stackW - padX * 2 - gutterX) / 2;
   const maxH = (stackH - padY * 2 - gutterY) / 2;
-  const sized = frames.map((frame) => {
-    const img = frame.querySelector("img");
-    const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
-    return { img: frame, w: img.naturalWidth * scale, h: img.naturalHeight * scale };
-  });
+  const sized = frames.map((frame) => sizeShotToBox(frame, maxW, maxH));
   const [tl, tr, bl, br] = sized;
 
-  placeTextlessShot(tl.img, padX, padY, tl.w, tl.h);
-  placeTextlessShot(tr.img, stackW - padX - tr.w, padY, tr.w, tr.h);
-  placeTextlessShot(bl.img, padX, stackH - padY - bl.h, bl.w, bl.h);
-  placeTextlessShot(br.img, stackW - padX - br.w, stackH - padY - br.h, br.w, br.h);
+  placeSizedShot(tl, padX, padY);
+  placeSizedShot(tr, stackW - padX - tr.w, padY);
+  placeSizedShot(bl, padX, stackH - padY - bl.h);
+  placeSizedShot(br, stackW - padX - br.w, stackH - padY - br.h);
 }
 
 function refreshTextlessSplits(root = document) {
@@ -571,7 +667,10 @@ function refreshTextlessSplits(root = document) {
       fitTextlessFour(el);
       return;
     }
-    if (count >= 3) return;
+    if (count === 3) {
+      fitTextlessThree(el);
+      return;
+    }
     if (count === 1) fitTextlessSingle(el);
     else fitTextlessPair(el);
   });
