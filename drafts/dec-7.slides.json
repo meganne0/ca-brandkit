@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-03T21:31:11.554Z",
-  "publishId": "dec-7-1796333471550",
+  "savedAt": "2026-12-03T22:25:48.747Z",
+  "publishId": "dec-7-1796336748741",
   "slides": [
     {
       "title": "Cover",
@@ -1130,7 +1130,7 @@
       "bg": "DS-03",
       "content": {
         "number": "06",
-        "sectionTitle": "Final Words",
+        "sectionTitle": "Discussion",
         "subtitle": ""
       }
     },
@@ -1164,8 +1164,8 @@
       "layout": "LY-05",
       "bg": "DS-01",
       "content": {
-        "text": "How much of your organization's exposure exists outside your managed devices?",
-        "accent": "",
+        "text": "Should organizations be responsible for monitoring compromised customer credentials, even when the original infection or theft happens outside their own environment?",
+        "accent": "even when the original infection or theft happens outside their own environment?",
         "textSize": "lg",
         "panel": true,
         "author": ""
@@ -1176,8 +1176,8 @@
       "layout": "LY-05",
       "bg": "DS-01",
       "content": {
-        "text": "Can you identify compromised customer accounts before they're used against your organization?",
-        "accent": "",
+        "text": "Is the commodification of cybercrime making attacks more accessible to less-skilled criminals, or is it simply making already-capable criminals more efficient and dangerous?",
+        "accent": "accessible to less-skilled criminals, or is it simply making already-capable criminals more efficient",
         "textSize": "lg",
         "panel": true,
         "author": ""
@@ -1188,8 +1188,20 @@
       "layout": "LY-05",
       "bg": "DS-01",
       "content": {
-        "text": "What happens between the moment credentials are stolen and the moment they appear on the dark web?",
-        "accent": "",
+        "text": "If an organization knows credentials are circulating in criminal infrastructure but has no evidence of attempted access, should it trigger an incident response process or treat it as routine security hygiene?",
+        "accent": "should it trigger an incident response process or treat it as routine security hygiene?",
+        "textSize": "lg",
+        "panel": true,
+        "author": ""
+      }
+    },
+    {
+      "title": "Quote panel",
+      "layout": "LY-05",
+      "bg": "DS-01",
+      "content": {
+        "text": "How should organizations defend against account compromise when session tokens and authenticated sessions can be stolen independently of passwords?",
+        "accent": "authenticated sessions can be stolen independently of passwords?",
         "textSize": "lg",
         "panel": true,
         "author": ""
