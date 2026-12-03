@@ -482,11 +482,28 @@ function placeTextlessShot(el, x, y, w, h, scale = 1) {
 }
 
 function placeSizedShot(sized, x, y) {
+  const el = sized.frame;
   if (sized.kind === "modal") {
-    placeTextlessShot(sized.frame, x, y, sized.w, sized.h, sized.scale);
+    el.style.position = "absolute";
+    el.style.top = `${y}px`;
+    el.style.left = `${x}px`;
+    el.style.right = "auto";
+    el.style.bottom = "auto";
+    el.style.maxWidth = "none";
+    el.style.overflow = "hidden";
+    el.style.height = "auto";
+    el.style.maxHeight = `${sized.h}px`;
+    if (sized.scale && sized.scale !== 1) {
+      el.style.width = `${sized.natW}px`;
+      el.style.transform = `scale(${sized.scale})`;
+      el.style.transformOrigin = "top left";
+    } else {
+      el.style.width = `${sized.w}px`;
+      el.style.transform = "none";
+    }
     return;
   }
-  placeTextlessShot(sized.frame, x, y, sized.w, sized.h);
+  placeTextlessShot(el, x, y, sized.w, sized.h);
 }
 
 /** One screenshot on an empty LY-07 slide: fill the area above the footer. */
@@ -542,8 +559,12 @@ function fitTextlessPair(root) {
   const stackW = stack.clientWidth;
   const stackH = stack.clientHeight;
   const maxW = slideW * 0.62;
-  const maxH = slideH * 0.58;
-  const sized = frames.slice(0, 2).map((frame) => sizeShotToBox(frame, maxW, maxH));
+  const imageMaxH = slideH * 0.58;
+  const modalMaxH = stackH;
+  const sized = frames.slice(0, 2).map((frame) => {
+    const kind = shotNaturalSize(frame).kind;
+    return sizeShotToBox(frame, maxW, kind === "modal" ? modalMaxH : imageMaxH);
+  });
   const [a, b] = sized;
   let ax = 0;
   let ay = 0;
@@ -589,14 +610,25 @@ function sizeShotToBox(frame, maxW, maxH) {
   if (nat.pending || !nat.w || !nat.h) {
     return { frame, w: maxW, h: maxH, scale: 1, kind: nat.kind || "image" };
   }
-  const rawScale = Math.min(maxW / nat.w, maxH / nat.h);
-  const scale = nat.kind === "modal" ? Math.min(rawScale, 1) : rawScale;
+  if (nat.kind === "modal") {
+    const scale = Math.min(maxW / nat.w, 1);
+    return {
+      frame,
+      w: nat.w * scale,
+      h: Math.min(nat.h, maxH),
+      scale,
+      kind: "modal",
+      natW: nat.w,
+      natH: nat.h,
+    };
+  }
+  const scale = Math.min(maxW / nat.w, maxH / nat.h);
   return {
     frame,
     w: nat.w * scale,
     h: nat.h * scale,
     scale,
-    kind: nat.kind,
+    kind: "image",
     natW: nat.w,
     natH: nat.h,
   };
