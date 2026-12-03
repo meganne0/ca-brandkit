@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-03T19:44:51.398Z",
-  "publishId": "dec-7-1796327091391",
+  "savedAt": "2026-12-03T19:47:16.305Z",
+  "publishId": "dec-7-1796327236297",
   "slides": [
     {
       "title": "Cover",
@@ -830,8 +830,8 @@
             "src": "",
             "alt": "",
             "modal": {
-              "title": "Message Details",
-              "subtitle": "May 6, 2026, 12:50:27 PM",
+              "title": "May 6, 2026, 12:50:27 PM",
+              "subtitle": "",
               "body": "",
               "windowTitle": "",
               "windowBody": "Email: d[[avid.palumb]]o@ci.everett.ma.us\n\nPassword: Le[[8d023532]]\n\nIP Address: 174.242.64.254",
@@ -1115,6 +1115,31 @@
       }
     },
     {
+      "title": "Metrics row",
+      "layout": "LY-12",
+      "bg": "DS-04",
+      "content": {
+        "number": "03",
+        "sectionTitle": "Detection",
+        "title": "Look upstream.",
+        "subtitle": "",
+        "metrics": [
+          {
+            "value": "125 days",
+            "text": "Between Everett City Hall's credential exposure and the cyberattack that took them out for 2 weeks.",
+            "source": "",
+            "sourceUrl": ""
+          },
+          {
+            "value": "134 days",
+            "text": "Between Université Laval's disclosed exposure and the MedusaLocker announcement.",
+            "source": "",
+            "sourceUrl": ""
+          }
+        ]
+      }
+    },
+    {
       "title": "Quote panel",
       "layout": "LY-05",
       "bg": "DS-01",
@@ -1148,31 +1173,6 @@
         "textSize": "lg",
         "panel": true,
         "author": ""
-      }
-    },
-    {
-      "title": "Metrics row",
-      "layout": "LY-12",
-      "bg": "DS-04",
-      "content": {
-        "number": "03",
-        "sectionTitle": "Detection",
-        "title": "Look upstream.",
-        "subtitle": "",
-        "metrics": [
-          {
-            "value": "125 days",
-            "text": "Between Everett City Hall's credential exposure and the cyberattack that took them out for 2 weeks.",
-            "source": "",
-            "sourceUrl": ""
-          },
-          {
-            "value": "134 days",
-            "text": "Between Université Laval's disclosed exposure and the MedusaLocker announcement.",
-            "source": "",
-            "sourceUrl": ""
-          }
-        ]
       }
     },
     {
