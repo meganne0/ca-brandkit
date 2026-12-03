@@ -918,6 +918,14 @@ body.is-presenting:-webkit-full-screen .present-deck:hover .present-deck__chrome
   color: rgba(180, 170, 255, 0.9);
 }
 
+.slide-media--modal .ca-modal__redact {
+  display: inline;
+  color: rgba(220, 210, 255, 0.95);
+  filter: blur(5.5px);
+  user-select: none;
+  letter-spacing: 0.02em;
+}
+
 .slide-media--modal [data-modal-field]:empty,
 .slide-media--modal .ca-modal__header:not(:has([data-modal-field]:not(:empty))),
 .slide-media--modal .ca-modal__window:not(:has([data-modal-field]:not(:empty))) {

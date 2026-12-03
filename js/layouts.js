@@ -7,7 +7,7 @@ import {
   setWindowParts,
   slideMediaKind,
   windowBodyRecord,
-} from "./slide-media.js?v=11";
+} from "./slide-media.js?v=12";
 
 const LOGO_COVER_SRC = "/visual%20assets/logo/logo-vertical-white-orange.svg";
 

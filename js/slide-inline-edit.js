@@ -8,7 +8,7 @@ import {
   openSlideMediaMenu,
   readModalFrom,
   readTimelineFrom,
-} from "./slide-media.js?v=11";
+} from "./slide-media.js?v=12";
 
 function parseContent(slide) {
   try {

@@ -295,8 +295,31 @@ export function renderSlideMedia({ slot, index = null, className = "", frameClas
   </div>`;
 }
 
+function serializeModalText(el) {
+  let out = "";
+  const walk = (node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      out += node.textContent.replace(/\u00a0/g, " ");
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+    if (node.tagName === "BR") {
+      out += "\n";
+      return;
+    }
+    if (node.classList.contains("ca-modal__redact")) {
+      const inner = node.innerText.replace(/\u00a0/g, " ").replace(/\n$/, "");
+      out += `[[${inner}]]`;
+      return;
+    }
+    node.childNodes.forEach(walk);
+  };
+  walk(el);
+  return out.replace(/\n$/, "").replace(/\s+$/g, "").replace(/^\s+/g, "");
+}
+
 function plainField(el) {
-  return el.innerText.replace(/\u00a0/g, " ").replace(/\n$/, "").replace(/\s+$/g, "").replace(/^\s+/g, "");
+  return serializeModalText(el);
 }
 
 function readWindowBody(slot) {
@@ -309,7 +332,7 @@ function readWindowBody(slot) {
     parts.forEach((el, i) => {
       const part = rec.parts[i];
       out += rec.text.slice(cursor, part.start);
-      out += el.dataset.edited === "1" ? el.innerText.replace(/\u00a0/g, " ").replace(/\n$/, "") : rec.text.slice(part.start, part.end);
+      out += el.dataset.edited === "1" ? serializeModalText(el) : rec.text.slice(part.start, part.end);
       cursor = part.end;
     });
     out += rec.text.slice(cursor);

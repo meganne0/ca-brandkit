@@ -12,7 +12,7 @@ import {
   normalizeModalSpace,
   openSlideMediaMenu,
   slideMediaKind,
-} from "./slide-media.js?v=11";
+} from "./slide-media.js?v=12";
 import {
   defaultTimelineNode,
   normalizeTimeline,
@@ -78,6 +78,7 @@ function modalFields(prefix, modal = {}) {
     field(`${prefix}body`, "Modal body", modal.body ?? "", { type: "textarea", rows: 2 }),
     field(`${prefix}window-title`, "Window title", modal.windowTitle ?? ""),
     field(`${prefix}window-body`, "Window text", modal.windowBody ?? "", { type: "textarea", rows: 5 }),
+    `<p class="deck-form__note">Wrap sensitive text in [[like this]] to blur it.</p>`,
   ].join("");
 }
 
@@ -122,6 +123,7 @@ function timelineFields(prefix, timeline = {}, { slot = "image", shotIndex = 0 }
     <div class="deck-form__list" data-list="timeline-nodes">
       ${nodes}
     </div>
+    <p class="deck-form__note">Wrap sensitive text in [[like this]] to blur it.</p>
   `;
 }
 
