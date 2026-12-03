@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-03T16:25:01.029Z",
-  "publishId": "dec-7-1796315101011",
+  "savedAt": "2026-12-03T17:26:59.467Z",
+  "publishId": "dec-7-1796318819452",
   "slides": [
     {
       "title": "Cover",
@@ -909,6 +909,86 @@
         "textSize": "md",
         "panel": true,
         "author": ""
+      }
+    },
+    {
+      "title": "Single Line with Sub-line",
+      "layout": "LY-14",
+      "bg": "DS-05",
+      "content": {
+        "number": "",
+        "sectionTitle": "",
+        "question": "Successful Case",
+        "subtitle": "Company was warned in time",
+        "textSize": "md"
+      }
+    },
+    {
+      "title": "Evidence + insight",
+      "layout": "LY-07",
+      "bg": "DS-05",
+      "content": {
+        "number": "02",
+        "sectionTitle": "Delivery",
+        "title": "",
+        "subtitle": "",
+        "text": "",
+        "shots": [
+          {
+            "kind": "image",
+            "src": "/visual%20assets/screenshots/screencap-chat.png?v=1796317078",
+            "alt": "Screencap · chat",
+            "modal": null
+          },
+          {
+            "kind": "image",
+            "src": "/visual%20assets/screenshots/screencap-jump%20programs.png?v=1796318520",
+            "alt": "screencap-jump programs",
+            "modal": null
+          }
+        ],
+        "imageSide": "left",
+        "shotCount": 2
+      }
+    },
+    {
+      "title": "Evidence + insight",
+      "layout": "LY-07",
+      "bg": "DS-05",
+      "content": {
+        "number": "02",
+        "sectionTitle": "Delivery",
+        "title": "",
+        "subtitle": "",
+        "text": "",
+        "shots": [
+          {
+            "kind": "image",
+            "src": "/visual%20assets/screenshots/screencap-zoho.png?v=1796318520",
+            "alt": "Screencap · Zoho",
+            "modal": null
+          },
+          {
+            "kind": "image",
+            "src": "/visual%20assets/screenshots/screencap-sage.png?v=1796317078",
+            "alt": "screencap-sage",
+            "modal": null
+          },
+          {
+            "kind": "image",
+            "src": "/visual%20assets/screenshots/screencap-spreadsheet2.png?v=1796318520",
+            "alt": "Screencap · spreadsheet 2",
+            "modal": null
+          },
+          {
+            "kind": "image",
+            "src": "/visual%20assets/screenshots/Screencap-Spotify.png?v=1796317078",
+            "alt": "Screencap · Spotify",
+            "modal": null
+          }
+        ],
+        "imageSide": "left",
+        "shotCount": 4
       }
     },
     {

@@ -12,7 +12,7 @@ import {
   normalizeModalSpace,
   openSlideMediaMenu,
   slideMediaKind,
-} from "./slide-media.js?v=7";
+} from "./slide-media.js?v=10";
 
 function esc(value) {
   return String(value ?? "")
@@ -292,7 +292,11 @@ function buildFormHtml(layout, content) {
         : layout === "LY-07"
           ? "left"
           : "right";
-    const count = Number(c.shotCount) === 1 ? "1" : "2";
+    const maxShots = layout === "LY-07" ? 4 : 2;
+    const parsedCount = Number(c.shotCount);
+    const visibleCount =
+      Number.isInteger(parsedCount) && parsedCount >= 1 && parsedCount <= maxShots ? parsedCount : 2;
+    const count = String(visibleCount);
     bits.push(`
       <fieldset class="deck-form__field deck-form__radios">
         <legend class="deck-form__label">Images</legend>
@@ -309,20 +313,25 @@ function buildFormHtml(layout, content) {
     bits.push(`
       <fieldset class="deck-form__field deck-form__radios">
         <legend class="deck-form__label">Count</legend>
-        <label class="deck-form__radio">
-          <input type="radio" name="shotCount" value="1" ${count === "1" ? "checked" : ""} />
-          1
-        </label>
-        <label class="deck-form__radio">
-          <input type="radio" name="shotCount" value="2" ${count === "2" ? "checked" : ""} />
-          2
-        </label>
+        ${Array.from({ length: maxShots }, (_, i) => {
+          const n = String(i + 1);
+          return `<label class="deck-form__radio">
+          <input type="radio" name="shotCount" value="${n}" ${count === n ? "checked" : ""} />
+          ${n}
+        </label>`;
+        }).join("")}
       </fieldset>
     `);
-    const visibleCount = count === "1" ? 1 : 2;
     const shots = Array.isArray(c.shots) ? c.shots : [];
     for (let i = 0; i < visibleCount; i += 1) {
-      const label = visibleCount === 1 ? "Image" : i === 0 ? "Top image" : "Bottom image";
+      const label =
+        visibleCount === 1
+          ? "Image"
+          : visibleCount === 2
+            ? i === 0
+              ? "Top image"
+              : "Bottom image"
+            : `Image ${i + 1}`;
       bits.push(mediaControl("shot", label, shots[i] || {}, i));
     }
     bits.push(`<p class="deck-form__note">Upload an image, choose a saved screenshot, or add a hugging-screenshot modal. The same choices are on the image itself.</p>`);
@@ -352,8 +361,11 @@ function buildFormHtml(layout, content) {
     bits.push(`<p class="deck-form__note">Upload an image, choose a saved screenshot, or add a hugging-screenshot modal. The same choices are on the image itself.</p>`);
   }
 
-  bits.push(field("title", "Title", c.title ?? ""));
-  bits.push(field("subtitle", "Subtitle", c.subtitle ?? "", { type: "textarea", rows: 2 }));
+  const hideSplitCopy = layout === "LY-07" && Number(c.shotCount) >= 3;
+  if (!hideSplitCopy) {
+    bits.push(field("title", "Title", c.title ?? ""));
+    bits.push(field("subtitle", "Subtitle", c.subtitle ?? "", { type: "textarea", rows: 2 }));
+  }
 
   if (layout === "LY-08") {
     bits.push(field("text", "Body", c.text ?? "", { type: "textarea", rows: 3 }));
@@ -650,7 +662,9 @@ function buildFormHtml(layout, content) {
   }
 
   // Generic text layouts (split, etc.)
-  bits.push(field("text", "Body", c.text ?? "", { type: "textarea", rows: 3 }));
+  if (!hideSplitCopy) {
+    bits.push(field("text", "Body", c.text ?? "", { type: "textarea", rows: 3 }));
+  }
   return bits.join("");
 }
 
@@ -740,7 +754,8 @@ function readContentFromForm(form, layout, base = {}) {
     next.imageSide = val(form, "imageSide") === "left" ? "left" : "right";
   }
   if (form.elements.namedItem("shotCount")) {
-    next.shotCount = val(form, "shotCount") === "1" ? 1 : 2;
+    const raw = Number(val(form, "shotCount"));
+    next.shotCount = Number.isInteger(raw) && raw >= 1 && raw <= 4 ? raw : 2;
   }
   if (form.elements.namedItem("modal-title")) {
     next.modal = {
@@ -755,7 +770,7 @@ function readContentFromForm(form, layout, base = {}) {
       width: /^\d+$/.test(val(form, "modal-space")) ? val(form, "modal-space") : "520",
     };
   }
-  for (let i = 0; i < 2; i += 1) {
+  for (let i = 0; i < 4; i += 1) {
     if (!form.elements.namedItem(`shot-modal-${i}-title`)) continue;
     const shots = Array.isArray(next.shots) ? next.shots.map((shot) => ({ ...shot })) : [];
     while (shots.length <= i) shots.push({ src: "", alt: "" });

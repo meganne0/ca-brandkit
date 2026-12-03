@@ -7,7 +7,7 @@ import {
   applyMediaChoice,
   openSlideMediaMenu,
   readModalFrom,
-} from "./slide-media.js?v=7";
+} from "./slide-media.js?v=10";
 
 function parseContent(slide) {
   try {
@@ -153,7 +153,7 @@ export function harvestSlideContent(slide) {
       text: root.querySelector(".layout-split__copy > p.type-body")?.textContent.trim() ?? base.text,
       shots,
       imageSide: root.classList.contains("layout-split--media-left") ? "left" : "right",
-      shotCount: root.classList.contains("layout-split--single") ? 1 : 2,
+      shotCount: Number(root.dataset.shotCount) || (root.classList.contains("layout-split--single") ? 1 : 2),
     };
   }
 

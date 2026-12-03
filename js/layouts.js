@@ -7,7 +7,7 @@ import {
   setWindowParts,
   slideMediaKind,
   windowBodyRecord,
-} from "./slide-media.js?v=7";
+} from "./slide-media.js?v=10";
 
 const LOGO_COVER_SRC = "/visual%20assets/logo/logo-vertical-white-orange.svg";
 
@@ -61,7 +61,7 @@ export const LAYOUTS = {
 
   "LY-07": {
     label: "Evidence + insight",
-    description: "Same as LY-06, starting with screenshots on the left. Footer.",
+    description: "Same as LY-06, starting with screenshots on the left. Up to four images; three or four hide title copy. Footer.",
     footer: true,
     className: "layout-split layout-split--media-left",
   },
@@ -340,13 +340,25 @@ function splitCopyIsEmpty(content) {
     && !String(content.text ?? "").trim();
 }
 
-function renderSplit(content, { defaultSide = "right", expandWhenEmpty = false } = {}) {
+function parseShotCount(content, max = 2) {
+  const raw = Number(content.shotCount);
+  if (Number.isInteger(raw) && raw >= 1 && raw <= max) return raw;
+  return 2;
+}
+
+function shotStackClass(count, index) {
+  if (count === 1) return "shot-single";
+  if (count === 2) return index === 0 ? "shot-back" : "shot-front";
+  return `shot-n${index}`;
+}
+
+function renderSplit(content, { defaultSide = "right", expandWhenEmpty = false, maxShots = 2 } = {}) {
   const el = document.createElement("div");
   const side =
     content.imageSide === "left" || content.imageSide === "right"
       ? content.imageSide
       : defaultSide;
-  const count = Number(content.shotCount) === 1 ? 1 : 2;
+  const count = parseShotCount(content, maxShots);
   const mediaLeft = side === "left";
   const records = Array.from({ length: count }, (_, i) => content.shots?.[i] || {});
   const filled = records.filter((record) => slideMediaKind(record));
@@ -355,20 +367,25 @@ function renderSplit(content, { defaultSide = "right", expandWhenEmpty = false }
     splitCopyIsEmpty(content) &&
     filled.length === 1 &&
     slideMediaKind(filled[0]) === "modal";
-  const textless = soloModal || (expandWhenEmpty && splitCopyIsEmpty(content));
+  const hideCopy = count >= 3;
+  const textless = hideCopy || soloModal || (expandWhenEmpty && splitCopyIsEmpty(content));
   el.className = [
     "slide-content",
     "layout-split",
     mediaLeft ? "layout-split--media-left" : "",
     count === 1 ? "layout-split--single" : "",
+    count === 3 ? "layout-split--three" : "",
+    count === 4 ? "layout-split--four" : "",
+    count === 3 ? "layout-split--grid" : "",
     textless ? "layout-split--textless" : "",
     soloModal ? "layout-split--solo-modal" : "",
   ]
     .filter(Boolean)
     .join(" ");
+  el.dataset.shotCount = String(count);
   const shots = Array.from({ length: count }, (_, i) => {
     const shot = content.shots?.[i] || {};
-    const cls = count === 1 ? "shot-single" : i === 0 ? "shot-back" : "shot-front";
+    const cls = shotStackClass(count, i);
     return renderSlideMedia({
       slot: "shot",
       index: i,
@@ -393,6 +410,7 @@ function renderSplit(content, { defaultSide = "right", expandWhenEmpty = false }
     ${cornerSection(content)}
     ${mediaLeft ? `${media}${copy}` : `${copy}${media}`}
   `;
+  if (textless && count === 4) queueMicrotask(() => fitTextlessFour(el));
   if (textless && count === 2) queueMicrotask(() => fitTextlessPair(el));
   if (textless && count === 1) queueMicrotask(() => fitTextlessSingle(el));
   return el;
@@ -507,15 +525,60 @@ function fitTextlessPair(root) {
   placeTextlessShot(b.img, bx, by, b.w, b.h);
 }
 
+/** Four screenshots: large, pinned to corners, with a visible edge and column gap. */
+function fitTextlessFour(root) {
+  if (!root?.classList?.contains("layout-split--textless")) return;
+  if (!root.classList.contains("layout-split--four")) return;
+  const stack = root.querySelector(".media-stack");
+  const frames = stack ? [...stack.querySelectorAll(".slide-media")].slice(0, 4) : [];
+  const imgs = frames.map((frame) => frame.querySelector("img")).filter(Boolean);
+  if (frames.length < 4 || imgs.length < 4) return;
+  if (!stack.clientWidth || !stack.clientHeight) return;
+
+  const pending = imgs.filter((img) => !img.naturalWidth);
+  if (pending.length) {
+    pending.forEach((img) => {
+      img.addEventListener("load", () => fitTextlessFour(root), { once: true });
+    });
+    return;
+  }
+
+  const stackW = stack.clientWidth;
+  const stackH = stack.clientHeight;
+  const padX = Math.max(12, stackW * 0.01);
+  const padY = Math.max(10, stackH * 0.012);
+  const gutterX = Math.max(32, stackW * 0.028);
+  const gutterY = Math.max(24, stackH * 0.022);
+  const maxW = (stackW - padX * 2 - gutterX) / 2;
+  const maxH = (stackH - padY * 2 - gutterY) / 2;
+  const sized = frames.map((frame) => {
+    const img = frame.querySelector("img");
+    const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
+    return { img: frame, w: img.naturalWidth * scale, h: img.naturalHeight * scale };
+  });
+  const [tl, tr, bl, br] = sized;
+
+  placeTextlessShot(tl.img, padX, padY, tl.w, tl.h);
+  placeTextlessShot(tr.img, stackW - padX - tr.w, padY, tr.w, tr.h);
+  placeTextlessShot(bl.img, padX, stackH - padY - bl.h, bl.w, bl.h);
+  placeTextlessShot(br.img, stackW - padX - br.w, stackH - padY - br.h, br.w, br.h);
+}
+
 function refreshTextlessSplits(root = document) {
   root.querySelectorAll(".layout-split--textless").forEach((el) => {
-    if (el.classList.contains("layout-split--single")) fitTextlessSingle(el);
+    const count = Number(el.dataset.shotCount) || (el.classList.contains("layout-split--single") ? 1 : 2);
+    if (count === 4) {
+      fitTextlessFour(el);
+      return;
+    }
+    if (count >= 3) return;
+    if (count === 1) fitTextlessSingle(el);
     else fitTextlessPair(el);
   });
 }
 
 function renderSplitMediaLeft(content) {
-  return renderSplit(content, { defaultSide: "left", expandWhenEmpty: true });
+  return renderSplit(content, { defaultSide: "left", expandWhenEmpty: true, maxShots: 4 });
 }
 
 function renderTextBullets(content) {

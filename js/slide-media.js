@@ -3,7 +3,7 @@
  * hugging-screenshot modal. Shared by the slide and the edit panel.
  */
 
-import { loadAssetsCatalog } from "./assets-catalog.js?v=8";
+import { loadAssetsCatalog } from "./assets-catalog.js?v=10";
 import { defaultModalState, withBreaks } from "./modals.js?v=26";
 
 const SCREENSHOT_LABELS = [
@@ -23,6 +23,14 @@ const SCREENSHOT_LABELS = [
   ["akira-raas-negotiation20230815a", "Akira …a"],
   ["akira-raas-negotiation20230815b", "Akira …b"],
   ["akira-raas-negotiation20230815c", "Akira …c"],
+  ["screencap-spreadsheet2", "Screencap · spreadsheet 2"],
+  ["screencap-spreadsheet", "Screencap · spreadsheet"],
+  ["screencap-spotify", "Screencap · Spotify"],
+  ["screencap-chatgpt", "Screencap · ChatGPT"],
+  ["screencap-chat", "Screencap · chat"],
+  ["screencap-sage", "Screencap · sage"],
+  ["screencap-jump programs", "Screencap · jump programs"],
+  ["screencap-zoho", "Screencap · Zoho"],
   ["clickfix lure with code", "ClickFix · code for free ChatGPT"],
   ["clickfix lure using chatgpt", "ClickFix · ChatGPT lure"],
 ];
@@ -54,18 +62,31 @@ function screenshotLabel(image) {
   return suffix ? `${head}…${suffix}` : `${head}…`;
 }
 
+function fileNameKey(src) {
+  return imageKey(src).split("/").pop();
+}
+
 function libraryFromImages(images) {
-  const seen = new Set();
-  const next = [];
+  const byFile = new Map();
   for (const image of images) {
     const src = image.src || image.path;
     if (!src) continue;
-    const key = imageKey(src);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    next.push({ src, label: screenshotLabel(image) });
+    const file = fileNameKey(src);
+    if (!file || byFile.has(file)) continue;
+    byFile.set(file, { src, label: screenshotLabel(image) });
   }
-  next.sort((a, b) => a.label.localeCompare(b.label));
+  const next = [...byFile.values()];
+  const labelCount = new Map();
+  for (const item of next) {
+    const key = item.label.toLowerCase();
+    labelCount.set(key, (labelCount.get(key) || 0) + 1);
+  }
+  for (const item of next) {
+    if ((labelCount.get(item.label.toLowerCase()) || 0) < 2) continue;
+    const stem = fileNameKey(item.src).replace(/\.[^.]+$/, "");
+    item.label = `${item.label} · ${stem}`;
+  }
+  next.sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: "base" }));
   return next;
 }
 
@@ -397,6 +418,7 @@ function placeMenu(x, y) {
 
 function showMainMenu(onChoose) {
   if (!menuEl) return;
+  menuEl.classList.remove("slide-media-menu--library");
   menuEl.innerHTML = `
     <button type="button" class="slide-media-menu__item" data-choice="upload">Upload an image</button>
     <button type="button" class="slide-media-menu__item" data-choice="library">Choose from my selection</button>
@@ -417,35 +439,71 @@ function showMainMenu(onChoose) {
   };
 }
 
-async function showLibrary(onChoose) {
-  if (!menuEl) return;
-  await refreshScreenshotLibrary();
-  if (!menuEl) return;
-  const items = library
+function libraryMatches(image, query) {
+  if (!query) return true;
+  const q = query.toLowerCase();
+  return (
+    image.label.toLowerCase().includes(q) ||
+    imageKey(image.src).includes(q) ||
+    fileNameKey(image.src).includes(q)
+  );
+}
+
+function paintLibraryList(onChoose, query) {
+  const list = menuEl?.querySelector(".slide-media-menu__list");
+  if (!list) return;
+  const filtered = library.filter((image) => libraryMatches(image, query));
+  if (!filtered.length) {
+    list.innerHTML = `<p class="slide-media-menu__empty">${
+      library.length ? "No matching screenshots." : "No saved screenshots yet."
+    }</p>`;
+    return;
+  }
+  list.innerHTML = filtered
     .map(
-      (image) =>
-        `<button type="button" class="slide-media-menu__item" data-src="${esc(image.src)}">${esc(image.label)}</button>`,
+      (image) => `
+        <button type="button" class="slide-media-menu__item slide-media-menu__shot" data-src="${esc(image.src)}">
+          <img class="slide-media-menu__thumb" src="${esc(image.src)}" alt="" loading="lazy" decoding="async" />
+          <span class="slide-media-menu__shot-label">${esc(image.label)}</span>
+        </button>`,
     )
     .join("");
-  menuEl.innerHTML = `
-    <button type="button" class="slide-media-menu__item slide-media-menu__back" data-choice="back">Back</button>
-    <div class="slide-media-menu__list">
-      ${items || `<p class="slide-media-menu__empty">No saved screenshots yet.</p>`}
-    </div>
-  `;
-  menuEl.querySelector('[data-choice="back"]').onclick = () => showMainMenu(onChoose);
-  menuEl.querySelectorAll("[data-src]").forEach((button) => {
+  list.querySelectorAll("[data-src]").forEach((button) => {
+    const thumb = button.querySelector(".slide-media-menu__thumb");
+    if (thumb) {
+      thumb.addEventListener("error", () => thumb.classList.add("is-missing"));
+    }
     button.onclick = () => {
       const src = button.dataset.src || "";
-      const alt = button.textContent.trim();
+      const alt = button.querySelector(".slide-media-menu__shot-label")?.textContent.trim() || "";
       closeSlideMediaMenu();
       onChoose({ kind: "image", src, alt });
     };
   });
+}
+
+async function showLibrary(onChoose) {
+  if (!menuEl) return;
+  await refreshScreenshotLibrary();
+  if (!menuEl) return;
+  menuEl.classList.add("slide-media-menu--library");
+  menuEl.innerHTML = `
+    <button type="button" class="slide-media-menu__item slide-media-menu__back" data-choice="back">Back</button>
+    <label class="slide-media-menu__search">
+      <input type="search" class="slide-media-menu__search-input" placeholder="Search screenshots" autocomplete="off" aria-label="Search screenshots" />
+    </label>
+    <div class="slide-media-menu__list"></div>
+  `;
+  const input = menuEl.querySelector(".slide-media-menu__search-input");
+  paintLibraryList(onChoose, "");
+  input.addEventListener("input", () => paintLibraryList(onChoose, input.value.trim()));
+  input.addEventListener("keydown", (event) => event.stopPropagation());
+  menuEl.querySelector('[data-choice="back"]').onclick = () => showMainMenu(onChoose);
   placeMenu(
     Number.parseFloat(menuEl.style.left) || 8,
     Number.parseFloat(menuEl.style.top) || 8,
   );
+  queueMicrotask(() => input.focus());
 }
 
 /**
