@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-03T22:25:48.747Z",
-  "publishId": "dec-7-1796336748741",
+  "savedAt": "2026-12-06T20:24:05.146Z",
+  "publishId": "dec-7-1796588645144",
   "slides": [
     {
       "title": "Cover",
@@ -326,7 +326,7 @@
       "layout": "LY-05",
       "bg": "DS-01",
       "content": {
-        "text": "Credentials have value and impact beyond the initial theft.",
+        "text": "Credentials stolen in one context can become the means of compromising something entirely different later.",
         "accent": "SaaS-ification",
         "textSize": "lg",
         "panel": true,
@@ -394,12 +394,128 @@
         "sectionTitle": "",
         "title": "Phishing-as-a-Service",
         "subtitle": "Pre-built templates, video tutorials, user reviews, AitM...starting from $50/month",
-        "image": "/visual%20assets/screenshots/CRA%20phish%20that%20downloads%20installer%20for%20legitimate%20remote%20monitoring%20and%20management%20tool%20pre-configured%20to%20connect%20back%20to%20attackers%20console.png",
-        "alt": "CRA phish · remote monitoring installer",
+        "image": "/visual%20assets/screenshots/Simple%20phishing%20page%20designed%20to%20steal%20Gmail%20credentials.png?v=1795040405",
+        "alt": "simple phishing page designed to steal gmail credentials",
         "text": "",
         "imageSide": "right",
         "mediaKind": "image",
-        "modal": null
+        "modal": null,
+        "timeline": null
+      }
+    },
+    {
+      "title": "Attack paths · Preparation · Collection",
+      "layout": "LY-24",
+      "bg": "DS-01",
+      "content": {
+        "sources": [
+          {
+            "label": "Linkedin"
+          },
+          {
+            "label": "Leads List"
+          },
+          {
+            "label": "Google Dorking"
+          },
+          {
+            "label": "Company Site"
+          },
+          {
+            "label": "Breach"
+          }
+        ],
+        "stages": [
+          {
+            "label": "Buy domains, build lure",
+            "color": "#887DFF"
+          },
+          {
+            "label": "Phish, quish, smish, URL",
+            "color": "#9977FF"
+          },
+          {
+            "label": "Victim engages with lure",
+            "color": "#BF66FF"
+          },
+          {
+            "label": "Keylogger, RAT",
+            "color": "#F17AFF"
+          },
+          {
+            "label": "Data sent to attacker...",
+            "color": "#FF8045"
+          }
+        ],
+        "outcomes": [
+          {
+            "label": "Business email compromise"
+          },
+          {
+            "label": "Ransomware"
+          },
+          {
+            "label": "Exfiltration"
+          },
+          {
+            "label": "Fraud"
+          },
+          {
+            "label": "Account takeover"
+          },
+          {
+            "label": "Espionage"
+          }
+        ],
+        "impacts": [
+          {
+            "label": "Ransomware announcement"
+          },
+          {
+            "label": "Notify or report incident"
+          },
+          {
+            "label": "Posted on dark web forums, marketplaces"
+          }
+        ],
+        "phaseTitles": [
+          "Preparation",
+          "Collection",
+          "Breach",
+          "Post-Breach"
+        ],
+        "stepLabels": [
+          "Recon",
+          "Weaponize",
+          "Deliver",
+          "Exploit",
+          "Install",
+          "Command and Control",
+          "Action-on-Objective",
+          "Publication"
+        ],
+        "sourceColor": "#1EADEC",
+        "outcomeColor": "#FF2828",
+        "impactColor": "#FF2828",
+        "revealThroughPhase": "post-breach",
+        "mergePrepCollection": true,
+        "hideNodeLabels": true,
+        "outcomeHub": true,
+        "hideStepBadges": true,
+        "prepExitDot": true,
+        "prepSideChain": true,
+        "mergeBreachPostBreach": true,
+        "breachFanCount": 55,
+        "publishId": "dec-7-1796323089917",
+        "prepSideBranchCount": 8,
+        "prepOrangeFeederCount": 6,
+        "breachFanLongCount": 10,
+        "orbitIllustration": true,
+        "orbitIllustrationPrep": "../assets/attack-path/prep-collection.svg?v=2",
+        "orbitIllustrationBreach": "../assets/attack-path/breach-post.svg?v=3",
+        "highlightPhase": "prep-collection",
+        "title": "PhaaS + SaaS focus on credential theft.",
+        "subtitle": ""
       }
     },
     {
@@ -410,7 +526,7 @@
         "number": "",
         "sectionTitle": "",
         "title": "Ransomware-as-a-Service",
-        "subtitle": "Encryption/decryption, \nnegotiation support, payment portals",
+        "subtitle": "Encryption/decryption, \nvarying payment structures",
         "image": "/visual%20assets/screenshots/Akira-Raas-Negotiation20230815a.png",
         "alt": "Akira · support chat / negotiation",
         "text": "",
@@ -623,7 +739,9 @@
         "orbitIllustration": true,
         "orbitIllustrationPrep": "../assets/attack-path/prep-collection.svg?v=2",
         "orbitIllustrationBreach": "../assets/attack-path/breach-post.svg?v=3",
-        "highlightPhase": "breach-post"
+        "highlightPhase": "breach-post",
+        "title": "Downstream abuse scales exponentially with the availability of credentials for purchase.",
+        "subtitle": ""
       }
     },
     {
@@ -798,7 +916,7 @@
         "orbitIllustrationPrep": "../assets/attack-path/prep-collection.svg?v=2",
         "orbitIllustrationBreach": "../assets/attack-path/breach-post.svg?v=3",
         "highlightPhase": "prep-collection",
-        "title": "",
+        "title": "CyberArmor data is based on the collection phase of an attack.",
         "subtitle": ""
       }
     },
@@ -1125,16 +1243,6 @@
       }
     },
     {
-      "title": "Section",
-      "layout": "LY-04",
-      "bg": "DS-03",
-      "content": {
-        "number": "06",
-        "sectionTitle": "Discussion",
-        "subtitle": ""
-      }
-    },
-    {
       "title": "Metrics row",
       "layout": "LY-12",
       "bg": "DS-04",
@@ -1157,6 +1265,16 @@
             "sourceUrl": ""
           }
         ]
+      }
+    },
+    {
+      "title": "Section",
+      "layout": "LY-04",
+      "bg": "DS-03",
+      "content": {
+        "number": "06",
+        "sectionTitle": "Discussion",
+        "subtitle": ""
       }
     },
     {
