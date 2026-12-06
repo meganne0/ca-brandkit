@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-06T20:30:10.359Z",
-  "publishId": "dec-7-1796589010356",
+  "savedAt": "2026-12-06T20:34:57.124Z",
+  "publishId": "dec-7-1796589297122",
   "slides": [
     {
       "title": "Cover",
@@ -327,7 +327,7 @@
       "bg": "DS-01",
       "content": {
         "text": "Credentials stolen in one context can become the means of compromising something entirely different later.",
-        "accent": "SaaS-ification",
+        "accent": "the means of compromising something entirely different later.",
         "textSize": "lg",
         "panel": true,
         "author": ""
@@ -745,6 +745,18 @@
       }
     },
     {
+      "title": "Quote panel",
+      "layout": "LY-05",
+      "bg": "DS-01",
+      "content": {
+        "text": "73% of ransomware victims had an infostealer or credential-leak event in the year before",
+        "accent": "employee credentials leak in the 12 months before",
+        "textSize": "lg",
+        "panel": true,
+        "author": "—Verizon 2026"
+      }
+    },
+    {
       "title": "Image title · center",
       "layout": "LY-15",
       "bg": "DS-01",
@@ -757,18 +769,6 @@
         "alt": "Remote access phishing campaign evidence",
         "text": "",
         "imageSide": "left"
-      }
-    },
-    {
-      "title": "Quote panel",
-      "layout": "LY-05",
-      "bg": "DS-01",
-      "content": {
-        "text": "73% of ransomware victims had an infostealer or credential-leak event in the year before",
-        "accent": "employee credentials leak in the 12 months before",
-        "textSize": "lg",
-        "panel": true,
-        "author": "—Verizon 2026"
       }
     },
     {
@@ -918,6 +918,18 @@
         "highlightPhase": "prep-collection",
         "title": "CyberArmor data is based on the collection phase of an attack.",
         "subtitle": ""
+      }
+    },
+    {
+      "title": "Quote panel",
+      "layout": "LY-05",
+      "bg": "DS-01",
+      "content": {
+        "text": "Please do not photograph or distribute the following case studies. They are illustrative examples, not claims of direct causation or legal attribution, intended to explore how earlier visibility and remediation could have changed the outcome.",
+        "accent": "They are illustrative examples, not claims of direct causation or legal attribution",
+        "textSize": "md",
+        "panel": true,
+        "author": ""
       }
     },
     {
