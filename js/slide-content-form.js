@@ -12,7 +12,7 @@ import {
   normalizeModalSpace,
   openSlideMediaMenu,
   slideMediaKind,
-} from "./slide-media.js?v=12";
+} from "./slide-media.js?v=13";
 import {
   defaultTimelineNode,
   normalizeTimeline,

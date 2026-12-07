@@ -3,7 +3,7 @@
  * hugging-screenshot modal. Shared by the slide and the edit panel.
  */
 
-import { loadAssetsCatalog } from "./assets-catalog.js?v=10";
+import { loadAssetsCatalog } from "./assets-catalog.js?v=11";
 import {
   defaultModalState,
   normalizeTimeline,
@@ -38,6 +38,9 @@ const SCREENSHOT_LABELS = [
   ["screencap-zoho", "Screencap · Zoho"],
   ["clickfix lure with code", "ClickFix · code for free ChatGPT"],
   ["clickfix lure using chatgpt", "ClickFix · ChatGPT lure"],
+  ["deepseek-setup-c2-telegram", "DeepSeek · C2 Telegram"],
+  ["deepseek-setup-c2", "DeepSeek · C2"],
+  ["artex-setup", "Artex · setup"],
 ];
 
 let library = [];

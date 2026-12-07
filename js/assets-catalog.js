@@ -4,7 +4,7 @@
  * decks, or other materials.
  */
 
-const CATALOG_URL = new URL("../assets/catalog.json?v=10", import.meta.url);
+const CATALOG_URL = new URL("../assets/catalog.json?v=11", import.meta.url);
 
 let cached = null;
 

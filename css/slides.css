@@ -3309,6 +3309,13 @@ a.metric-card__source:hover {
 
 .layout-flow-orbit .slide-header {
   margin-bottom: 12px;
+  width: 100%;
+  max-width: none;
+}
+
+.layout-flow-orbit .slide-header .type-h3,
+.layout-flow-orbit .slide-header .type-h4 {
+  max-width: none;
 }
 
 .flow-orbit {
