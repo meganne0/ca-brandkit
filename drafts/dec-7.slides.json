@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-07T19:37:12.756Z",
-  "publishId": "dec-7-1796672232746",
+  "savedAt": "2026-12-07T20:35:04.576Z",
+  "publishId": "dec-7-1796675704572",
   "slides": [
     {
       "title": "Cover",
@@ -1268,8 +1268,8 @@
       "layout": "LY-05",
       "bg": "DS-01",
       "content": {
-        "text": "What data differentiates exposed credentials as a security incident rather than just a routine threat intelligence alert?",
-        "accent": "data differentiates exposed credentials as a security incident",
+        "text": "What information turns an exposed credential from a routine alert into an actionable security incident?",
+        "accent": "a routine alert into an actionable security incident",
         "textSize": "lg",
         "panel": true,
         "author": ""
@@ -1282,6 +1282,18 @@
       "content": {
         "text": "Are organizations becoming too dependent on MFA when authenticated sessions can be stolen and reused?",
         "accent": "authenticated sessions can be stolen and reused?",
+        "textSize": "lg",
+        "panel": true,
+        "author": ""
+      }
+    },
+    {
+      "title": "Quote panel",
+      "layout": "LY-05",
+      "bg": "DS-01",
+      "content": {
+        "text": "Should organizations prioritize fixing vulnerabilities that could be exploited, or identifying compromised credentials that might provide access?",
+        "accent": "fixing vulnerabilities that could be exploited, or identifying compromised credentials",
         "textSize": "lg",
         "panel": true,
         "author": ""
