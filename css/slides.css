@@ -2815,6 +2815,108 @@ a.metric-card__source:hover {
   left: calc(100% - (var(--timeline-card-w) * 4 + 72px) + var(--timeline-dot-center));
 }
 
+.layout-timeline--simple .layout-timeline__body {
+  padding-top: 0;
+}
+
+.layout-timeline--simple .timeline-simple {
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+  width: 100%;
+}
+
+.layout-timeline--simple .timeline-items {
+  align-items: start;
+  gap: 16px;
+}
+
+.layout-timeline--simple .timeline-items--5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.layout-timeline--simple .timeline-items--6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.layout-timeline--simple .timeline-items--7 {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.layout-timeline--simple .timeline-items--8 {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.layout-timeline--simple .timeline-items--9 {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+
+.layout-timeline--simple .timeline-track {
+  top: 19px;
+  left: calc(100% / var(--timeline-count, 9) / 2);
+  right: calc(100% / var(--timeline-count, 9) / 2);
+  height: 3px;
+}
+
+.layout-timeline--simple .timeline-track__line {
+  background: linear-gradient(90deg, #f25835 0%, #ff2828 100%);
+}
+
+.layout-timeline--simple .timeline-item {
+  align-items: center;
+  text-align: center;
+}
+
+.layout-timeline--simple .timeline-item__marker {
+  position: relative;
+  top: auto;
+  left: auto;
+  margin: 0 auto;
+}
+
+.layout-timeline--simple .timeline-item__dot {
+  width: 22px;
+  height: 22px;
+  background: var(--timeline-node, var(--ca-orange));
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--timeline-node, var(--ca-orange)) 22%, transparent),
+    0 0 20px color-mix(in srgb, var(--timeline-node, var(--ca-orange)) 55%, transparent);
+}
+
+.layout-timeline--simple .timeline-captions {
+  display: grid;
+  grid-template-columns: repeat(var(--timeline-count, 9), minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.layout-timeline--simple .timeline-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+
+.layout-timeline--simple .timeline-item__label {
+  margin: 10px 0 0;
+  font-family: var(--font-headline);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ca-white);
+}
+
+.layout-timeline--simple .timeline-item__sub {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: rgba(220, 210, 255, 0.78);
+}
+
 /* ---- Staggered element reveal (lightbox / enlarged view) ---- */
 
 @keyframes slide-element-in {

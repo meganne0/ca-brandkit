@@ -8,7 +8,7 @@ import {
   openSlideMediaMenu,
   readModalFrom,
   readTimelineFrom,
-} from "./slide-media.js?v=13";
+} from "./slide-media.js?v=14";
 
 function parseContent(slide) {
   try {
@@ -353,11 +353,18 @@ export function harvestSlideContent(slide) {
   }
 
   if (root.classList.contains("layout-timeline")) {
-    const steps = [...root.querySelectorAll(".timeline-item")].map((item, i) => ({
-      ...(base.steps?.[i] ?? {}),
-      title: item.querySelector(".step-card__title")?.textContent.trim() ?? "",
-      description: item.querySelector(".step-card__description")?.textContent.trim() ?? "",
-    }));
+    const simple = root.classList.contains("layout-timeline--simple") || base.simple === true;
+    const steps = simple
+      ? [...root.querySelectorAll(".timeline-caption")].map((caption, i) => ({
+          ...(base.steps?.[i] ?? {}),
+          title: caption.querySelector(".timeline-item__label")?.textContent.trim() ?? "",
+          description: caption.querySelector(".timeline-item__sub")?.textContent.trim() ?? "",
+        }))
+      : [...root.querySelectorAll(".timeline-item")].map((item, i) => ({
+          ...(base.steps?.[i] ?? {}),
+          title: item.querySelector(".step-card__title")?.textContent.trim() ?? "",
+          description: item.querySelector(".step-card__description")?.textContent.trim() ?? "",
+        }));
     return {
       ...base,
       ...corner,
@@ -366,7 +373,7 @@ export function harvestSlideContent(slide) {
         root.querySelector(".layout-timeline__intro .type-h4, .slide-header .type-h4")?.textContent.trim() ??
         base.subtitle,
       closing: root.querySelector(".layout-timeline__closing")?.textContent.trim() ?? base.closing,
-      steps,
+      steps: steps.length ? steps : base.steps,
     };
   }
 

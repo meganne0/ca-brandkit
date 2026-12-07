@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-07T21:10:11.969Z",
-  "publishId": "dec-7-1796677811968",
+  "savedAt": "2026-12-07T21:21:20.576Z",
+  "publishId": "dec-7-1796678480575",
   "slides": [
     {
       "title": "Cover",
@@ -1358,6 +1358,37 @@
         ],
         "imageSide": "left",
         "shotCount": 1
+      }
+    },
+    {
+      "title": "Timeline · full",
+      "layout": "LY-19",
+      "bg": "DS-01",
+      "content": {
+        "simple": true,
+        "number": "02",
+        "sectionTitle": "Delivery",
+        "title": "",
+        "subtitle": "",
+        "steps": [
+          {
+            "title": "Initial Infection",
+            "description": "May"
+          },
+          {
+            "title": "Disclosure Email",
+            "description": "June"
+          },
+          {
+            "title": "6 Further Exposures",
+            "description": "July to Oct",
+            "nodes": 6
+          },
+          {
+            "title": "MedusaLocker",
+            "description": "November"
+          }
+        ]
       }
     },
     {

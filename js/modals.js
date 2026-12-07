@@ -570,6 +570,14 @@ function paintHugModal(canvas, state) {
   if (hug) applyHugExportPadding(hug);
 }
 
+function mixHex(from, to, t) {
+  const parse = (hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+  const a = parse(from);
+  const b = parse(to);
+  const mix = (i) => Math.round(a[i] + (b[i] - a[i]) * t);
+  return `#${[mix(0), mix(1), mix(2)].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
+}
+
 export function timelineMarkup(timeline = {}, { editable = false } = {}) {
   const data = normalizeTimeline(timeline);
   const paint = (text) => withBreaks(editable ? String(text ?? "") : formatModalDates(text));
@@ -583,11 +591,21 @@ export function timelineMarkup(timeline = {}, { editable = false } = {}) {
     return `<${tag} class="${className}">${inner}</${tag}>`;
   };
   const title = field("h2", "title", "ca-timeline__title", data.title || "Attack Timeline", true);
+  const last = Math.max(data.nodes.length - 1, 1);
+  const firstColor = timelineNodeColor(data.nodes[0]?.color);
+  const lastColor = timelineNodeColor(data.nodes[data.nodes.length - 1]?.color);
+  const orangeToRed = firstColor === "orange" && lastColor === "red" && data.nodes.length > 1;
   const items = data.nodes
     .map((node, i) => {
       const color = timelineNodeColor(node.color);
       const next = data.nodes[i + 1];
       const nextColor = next ? timelineNodeColor(next.color) : color;
+      const nodeHex = orangeToRed
+        ? mixHex(TIMELINE_NODE_HEX.orange, TIMELINE_NODE_HEX.red, i / last)
+        : TIMELINE_NODE_HEX[color];
+      const nextHex = orangeToRed
+        ? mixHex(TIMELINE_NODE_HEX.orange, TIMELINE_NODE_HEX.red, Math.min(i + 1, last) / last)
+        : TIMELINE_NODE_HEX[nextColor];
       const titleVal = node.title?.trim() || "Event";
       const dateVal = node.date?.trim() || "";
       const nameVal = node.employeeName?.trim() || "";
@@ -599,7 +617,7 @@ export function timelineMarkup(timeline = {}, { editable = false } = {}) {
         .filter(Boolean)
         .join("");
       return `
-        <li class="ca-timeline__item ca-timeline__item--${color}" data-timeline-node data-node-color="${color}" style="--timeline-node:${TIMELINE_NODE_HEX[color]};--timeline-next:${TIMELINE_NODE_HEX[nextColor]}">
+        <li class="ca-timeline__item ca-timeline__item--${color}" data-timeline-node data-node-color="${color}" style="--timeline-node:${nodeHex};--timeline-next:${nextHex}">
           <div class="ca-timeline__rail" aria-hidden="true">
             <span class="ca-timeline__dot"></span>
             <span class="ca-timeline__stem"></span>

@@ -7,7 +7,7 @@ import {
   setWindowParts,
   slideMediaKind,
   windowBodyRecord,
-} from "./slide-media.js?v=13";
+} from "./slide-media.js?v=14";
 
 const LOGO_COVER_SRC = "/visual%20assets/logo/logo-vertical-white-orange.svg";
 
@@ -1279,6 +1279,14 @@ function renderImageTitleBottom(content) {
   return renderImageTitle(content, "bottom");
 }
 
+function mixTimelineHex(from, to, t) {
+  const parse = (hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+  const a = parse(from);
+  const b = parse(to);
+  const mix = (i) => Math.round(a[i] + (b[i] - a[i]) * t);
+  return `#${[mix(0), mix(1), mix(2)].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
+}
+
 function renderTimelineItem(step, index, startNumber = 1) {
   const number = step.number ?? String(startNumber + index).padStart(2, "0");
   return `
@@ -1295,10 +1303,63 @@ function renderTimelineItem(step, index, startNumber = 1) {
   `;
 }
 
+function simpleTimelineLayout(steps) {
+  const captions = [];
+  let nodeCount = 0;
+  steps.forEach((step) => {
+    const span = Math.max(1, Number(step.nodes ?? 1) || 1);
+    captions.push({
+      title: step.title ?? "",
+      description: step.description ?? "",
+      start: nodeCount + 1,
+      span,
+    });
+    nodeCount += span;
+  });
+  return { captions, nodeCount: Math.max(nodeCount, 1) };
+}
+
+function renderSimpleTimeline(steps, track) {
+  const { captions, nodeCount } = simpleTimelineLayout(steps);
+  const last = Math.max(nodeCount - 1, 1);
+  const dots = Array.from({ length: nodeCount }, (_, index) => {
+    const hex = mixTimelineHex("#f25835", "#ff2828", index / last);
+    return `
+      <article class="timeline-item timeline-item--simple" style="--timeline-node:${hex}">
+        <div class="timeline-item__marker" aria-hidden="true">
+          <span class="timeline-item__dot"></span>
+        </div>
+      </article>
+    `;
+  }).join("");
+  const captionMarkup = captions
+    .map(
+      (caption) => `
+        <div class="timeline-caption" style="grid-column: ${caption.start} / span ${caption.span}">
+          ${caption.description ? `<p class="timeline-item__sub">${caption.description}</p>` : ""}
+          ${caption.title ? `<h3 class="timeline-item__label">${caption.title}</h3>` : ""}
+        </div>
+      `,
+    )
+    .join("");
+  return `
+    <div class="timeline-simple" style="--timeline-count:${nodeCount}">
+      <div class="timeline-items timeline-items--${nodeCount}">
+        ${track}
+        ${dots}
+      </div>
+      <div class="timeline-captions">
+        ${captionMarkup}
+      </div>
+    </div>
+  `;
+}
+
 function renderTimeline(content, variant = "full") {
   const el = document.createElement("div");
-  el.className = `slide-content layout-timeline layout-timeline--${variant}`;
   const steps = content.steps ?? [];
+  const simple = content.simple === true;
+  el.className = `slide-content layout-timeline layout-timeline--${variant}${simple ? " layout-timeline--simple" : ""}`;
   const startNumber = Number(content.startNumber ?? 1);
   const title = content.title ?? "";
   const subtitle = content.subtitle ?? "";
@@ -1310,8 +1371,10 @@ function renderTimeline(content, variant = "full") {
     </div>
   `;
 
-  const items = `
-    <div class="timeline-items timeline-items--${Math.max(steps.length, 1)}">
+  const items = simple
+    ? renderSimpleTimeline(steps, track)
+    : `
+    <div class="timeline-items timeline-items--${Math.max(steps.length, 1)}" style="--timeline-count:${Math.max(steps.length, 1)}">
       ${track}
       ${steps.map((step, index) => renderTimelineItem(step, index, startNumber)).join("")}
       ${
