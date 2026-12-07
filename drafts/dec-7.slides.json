@@ -1,6 +1,6 @@
 {
-  "savedAt": "2026-12-07T19:19:35.554Z",
-  "publishId": "dec-7-1796671175549",
+  "savedAt": "2026-12-07T19:26:48.256Z",
+  "publishId": "dec-7-1796671608253",
   "slides": [
     {
       "title": "Cover",
@@ -1247,18 +1247,18 @@
       "content": {
         "number": "03",
         "sectionTitle": "Detection",
-        "title": "Look upstream.",
-        "subtitle": "",
+        "title": "Same warning...Two outcomes.",
+        "subtitle": "The difference wasn't the alert. It was what happened next.",
         "metrics": [
           {
-            "value": "134 days",
-            "text": "Between Université Laval's disclosed exposure and the MedusaLocker announcement.",
+            "value": "Acted On",
+            "text": "Detected the same day as the infection.\nRemediated before any damage.",
             "source": "",
             "sourceUrl": ""
           },
           {
-            "value": "Same day",
-            "text": "Between the initial infection and the detection on our PreBreach Intelligence platform in the successful use case.",
+            "value": "Not Acted On",
+            "text": "Disclosure sent June 23.\nListed by a ransomware group 134 days later.",
             "source": "",
             "sourceUrl": ""
           }
@@ -1280,8 +1280,8 @@
       "layout": "LY-05",
       "bg": "DS-01",
       "content": {
-        "text": "Should organizations be responsible for monitoring compromised customer credentials, even when the original infection or theft happens outside their own environment?",
-        "accent": "even when the original infection or theft happens outside their own environment?",
+        "text": "When should organizations be responsible for monitoring compromised customer credentials?",
+        "accent": "monitoring compromised customer credentials",
         "textSize": "lg",
         "panel": true,
         "author": ""
@@ -1292,8 +1292,8 @@
       "layout": "LY-05",
       "bg": "DS-01",
       "content": {
-        "text": "Is the commodification of cybercrime making attacks more accessible to less-skilled criminals, or is it simply making already-capable criminals more efficient and dangerous?",
-        "accent": "accessible to less-skilled criminals, or is it simply making already-capable criminals more efficient",
+        "text": "What data differentiates exposed credentials as a security incident rather than just a routine threat intelligence alert?",
+        "accent": "data differentiates exposed credentials as a security incident",
         "textSize": "lg",
         "panel": true,
         "author": ""
@@ -1304,8 +1304,8 @@
       "layout": "LY-05",
       "bg": "DS-01",
       "content": {
-        "text": "When does compromised credential exposure become an incident worth responding to, rather than simply another threat intelligence signal?",
-        "accent": "compromised credential exposure become an incident worth responding to",
+        "text": "Are organizations becoming too dependent on MFA when authenticated sessions can be stolen and reused?",
+        "accent": "authenticated sessions can be stolen and reused?",
         "textSize": "lg",
         "panel": true,
         "author": ""
@@ -1316,22 +1316,33 @@
       "layout": "LY-05",
       "bg": "DS-01",
       "content": {
-        "text": "If passwords and MFA are no longer enough to protect an authenticated session, what should the next layer of identity security look like?",
-        "accent": "passwords and MFA are no longer enough to protect an authenticated session",
+        "text": "If we call...will you answer?",
+        "accent": "will you answer?",
         "textSize": "lg",
         "panel": true,
         "author": ""
       }
     },
     {
-      "title": "Single Line",
-      "layout": "LY-13",
-      "bg": "DS-01",
+      "title": "Team",
+      "layout": "LY-02",
+      "bg": "DS-10",
       "content": {
-        "number": "03",
-        "sectionTitle": "Detection",
-        "question": "Thank you!",
-        "textSize": "lg"
+        "sectionTitle": "Leadership",
+        "title": "Thank you!",
+        "subtitle": "Let's chat =D",
+        "people": [
+          {
+            "name": "Ali Alame",
+            "role": "CTO",
+            "avatar": "/visual%20assets/avatars/avatar-ali-circle.png"
+          },
+          {
+            "name": "Meganne Ohata",
+            "role": "CXO",
+            "avatar": "/visual%20assets/avatars/avatar-meganne-circle.png"
+          }
+        ]
       }
     }
   ]
